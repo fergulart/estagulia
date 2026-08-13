@@ -691,7 +691,7 @@ footer{
 
   <p>Guardá un número de esta sección: <strong>Σ x<sub>i</sub> n<sub>i</sub> = 37</strong>. Lo usamos para calcular la media, pero mirá lo que es en sí mismo: <strong>el total de hijos que tiene el grupo</strong>. Es una cantidad que existe, que se puede contar, que está repartida de manera desigual entre las veinte entrevistadas.</p>
 
-  <p>Todo el resto de este documento sale de esa observación. Cuando esa suma significa algo en el mundo real, se abre una pregunta nueva que ni la media ni la mediana contestan: <strong>¿cómo se reparte ese total?</strong> Esa pregunta se llama concentración, y empieza en la página siguiente.</p>
+  <p>Todo el resto de este documento sale de esa observación. Cuando esa suma significa algo en el mundo real, se abre una pregunta nueva que ni la media ni la mediana contestan: <strong>¿cómo se reparte ese total?</strong> Esa pregunta se llama concentración, y es el tema de todo lo que sigue.</p>
 
   <div class="take">
     <span class="tag">En una frase</span>
@@ -809,7 +809,7 @@ footer{
 
   <h3>Una imagen para tener en la cabeza</h3>
 
-  <p>Poné diez personas en fila, <strong>ordenadas de la que menos tiene a la que más tiene</strong>. Arriba, cada una ocupa el mismo lugar: son diez personas, una décima parte de la fila cada una. Abajo, en cambio, cada una ocupa el pedazo de ingreso que le corresponde.</p>
+  <p>Dejemos por un rato los dos grupos de la tabla y armemos <strong>un caso nuevo, de diez personas</strong>, para verlo dibujado. Poné a esas diez en fila, <strong>ordenadas de la que menos tiene a la que más tiene</strong>. Arriba, cada una ocupa el mismo lugar: son diez personas, una décima parte de la fila cada una. Abajo, en cambio, cada una ocupa el pedazo de ingreso que le corresponde.</p>
 
   <figure>
     <svg viewBox="0 0 560 232" role="img" xmlns="http://www.w3.org/2000/svg">
@@ -850,7 +850,16 @@ footer{
     <figcaption>Arriba, las diez personas: cada una ocupa exactamente la misma décima parte. Abajo, lo que aporta cada una al total: la última sola se lleva un tercio. La línea dorada une los dos «mitad de camino».</figcaption>
   </figure>
 
-  <p>Las cinco personas de la izquierda son <strong>la mitad de la fila</strong> y se reparten <strong>el 15&nbsp;% del ingreso</strong>. Esa desproporción —la mitad de la gente contra un séptimo de la plata— es la concentración, dibujada. Y notá que si el reparto fuera perfectamente equitativo, las dos barras estarían divididas exactamente igual: los cortes de arriba coincidirían con los de abajo y las líneas que las unen serían todas verticales.</p>
+  <div class="read">
+    <span class="tag">Los números del dibujo, por si querés comprobarlo</span>
+    <ul>
+      <li>Los diez ingresos, ya ordenados de menor a mayor: <strong>1 · 1 · 2 · 2 · 3 · 4 · 6 · 8 · 13 · 20</strong>. Suman <strong>60</strong>.</li>
+      <li>Cada tramo del rectángulo de abajo está dibujado en proporción exacta a esos valores: el de 20 ocupa un tercio del ancho porque 20 es un tercio de 60.</li>
+      <li>Las cinco primeras suman 1 + 1 + 2 + 2 + 3 = <strong>9</strong>, y 9 sobre 60 es el <strong>15&nbsp;%</strong> del que habla el párrafo siguiente.</li>
+    </ul>
+  </div>
+
+  <p>Las cinco personas de la izquierda son <strong>la mitad de la fila</strong> y se reparten <strong>el 15&nbsp;% del ingreso</strong>. Esa desproporción —la mitad de la gente contra el 15&nbsp;% de la plata— es la concentración, dibujada. Y notá que si el reparto fuera perfectamente equitativo, las dos barras estarían divididas exactamente igual: los cortes de arriba coincidirían con los de abajo y las líneas que las unen serían todas verticales.</p>
 
   <p>Guardá esa imagen, porque la Curva de Lorenz del §&nbsp;6 no es otra cosa: <strong>la barra de arriba puesta en el eje horizontal y la de abajo en el vertical</strong>.</p>
 
@@ -1613,7 +1622,7 @@ footer{
   <div class="box">
     <span class="tag">Los números del INE</span>
     <p>El Instituto Nacional de Estadística calcula estos indicadores a partir de la <strong>Encuesta Continua de Hogares</strong> y los publica todos los años. Para 2025 informó un <strong>coeficiente de Gini de 0,404</strong> y un <strong>ratio entre el decil 10 y el decil 1 de 12,4</strong>.</p>
-    <p>El ratio dice, en criollo, que el 10&nbsp;% de mayores ingresos recibe en promedio unas doce veces lo que recibe el 10&nbsp;% de menores ingresos. Es exactamente el cálculo que hicimos en el §&nbsp;7, hecho por una oficina de estadística con datos de todo el país.</p>
+    <p>El ratio dice, en criollo, que el 10&nbsp;% de mayores ingresos recibe en promedio unas doce veces lo que recibe el 10&nbsp;% de menores ingresos. Es el <strong>ratio 10/10</strong> del §&nbsp;7 —el mismo cálculo del ratio 20/20, pero partiendo la población en diez grupos en lugar de cinco—, hecho por una oficina de estadística con datos de todo el país.</p>
     <p>El INE también publica el Gini <strong>por departamento</strong>, y viene señalando a Montevideo, Salto y Canelones como los de mayor desigualdad interna.</p>
     <p class="fuente">Fuente: INE, <em>Indicadores de la distribución del ingreso, año 2025</em>, Encuesta Continua de Hogares.</p>
   </div>
@@ -1636,7 +1645,7 @@ footer{
     <p class="q">Un informe dice que la desigualdad de un país bajó de 0,45 a 0,41 en diez años. ¿Alcanza para afirmar que la gente de abajo está mejor?</p>
     <details><summary>Ver la respuesta</summary>
     <p><strong>No alcanza</strong>, y por dos motivos distintos.</p>
-    <p>El primero ya lo sabés desde el §&nbsp;2: el Gini <strong>no dice nada sobre niveles</strong>. Si todos los ingresos cayeron, pero los de arriba cayeron más, el índice baja y sin embargo <em>todos</em> están peor. Una crisis puede «mejorar» el Gini.</p>
+    <p>El primero es que el índice <strong>no dice nada sobre niveles</strong> —lo vemos en detalle en el §&nbsp;11—. Si todos los ingresos cayeron, pero los de arriba cayeron más, el índice baja y sin embargo <em>todos</em> están peor. Una crisis puede «mejorar» el Gini.</p>
     <p>El segundo es el de esta sección: hay que verificar que los dos números estén calculados sobre <strong>la misma definición de ingreso</strong>. Diez años dan tiempo de sobra para un cambio de metodología, y de hecho es habitual que lo haya.</p>
     <p>Para contestar la pregunta hacen falta otras dos cosas: la evolución del ingreso <em>real</em> del quintil 1, y la nota metodológica del informe.</p>
     </details>
@@ -1709,6 +1718,35 @@ footer{
     <span class="tag">La moraleja</span>
     <p>Las dos áreas sombreadas miden exactamente lo mismo, así que <strong>el índice de Gini vale 0,30 en ambos casos</strong>. Pero un abogado laboralista, un economista o un sociólogo dirían que son dos problemas sociales distintos y que ameritan políticas distintas.</p>
     <p>Fijate además que las dos curvas <em>se cruzan</em>. Cuando eso pasa, ninguna de las dos distribuciones es «inequívocamente más desigual» que la otra: depende de qué tramo de la población te importe.</p>
+  </div>
+
+  <h3>Límite 3 · No dice nada sobre niveles</h3>
+
+  <p>Este es el que más confusiones causa fuera del aula, porque afecta a cómo se leen las noticias.</p>
+
+  <p>Volvé un segundo a la fórmula de <span class="m">t(x<sub>i</sub>)</span>: es una <em>parte sobre el total</em>. Si todos los ingresos se multiplican por el mismo número, el numerador y el denominador se multiplican por lo mismo y el cociente no cambia. <strong>Y si t no cambia, T tampoco, y el índice tampoco.</strong></p>
+
+  <div class="tw">
+  <table>
+    <caption>Qué le pasa al índice si se toca a toda la muestra por igual</caption>
+    <thead><tr><th>Sobre los datos de las veinte mujeres</th><th>I<sub>G</sub></th></tr></thead>
+    <tbody>
+      <tr><td>Tal como están</td><td>0,3608</td></tr>
+      <tr><td>Multiplicando todos los valores por 10</td><td>0,3608</td></tr>
+      <tr><td>Dividiendo todos los valores entre 2</td><td>0,3608</td></tr>
+      <tr><td>Sumándole 1 a todos</td><td>0,2342</td></tr>
+      <tr><td>Sumándole 10 a todos</td><td>0,0563</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p><strong>Multiplicar no lo mueve; sumar sí lo baja.</strong> Y tiene sentido: multiplicar mantiene intactas las distancias <em>relativas</em>, que es lo único que el índice mira. Sumar, en cambio, le da lo mismo a todos, y una misma cantidad pesa muchísimo más para el que tiene poco que para el que tiene mucho.</p>
+
+  <div class="box warn">
+    <span class="tag">Las dos consecuencias que hay que tener presentes</span>
+    <p><strong>Es una virtud.</strong> Como no depende de la escala, el índice permite comparar países con monedas distintas, o el mismo país en años con inflación de por medio, sin convertir nada.</p>
+    <p><strong>Y es un peligro.</strong> Un Gini bajo <em>no</em> significa que la gente esté bien. Dos países con el mismo 0,30 pueden ser uno próspero y otro miserable: el índice mide cómo se reparte la torta, no de qué tamaño es. Por eso <strong>nunca se lee solo</strong>, sino junto a indicadores de nivel —ingreso medio, línea de pobreza— que sí dicen cuánto hay.</p>
+    <p>El caso extremo es incómodo pero real: en una crisis donde los ingresos altos caen más que los bajos, <strong>el índice de Gini mejora mientras todo el mundo empeora</strong>.</p>
   </div>
 
   <p>La conclusión práctica no es que el Gini sirva poco, sino <strong>cómo usarlo</strong>: el índice para comparar y ordenar rápido, la curva y la tabla para entender qué está pasando. Nunca uno sin los otros.</p>
