@@ -1,0 +1,2271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concentración, Curva de Lorenz e Índice de Gini</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=DM+Sans:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#f6f2e9;
+  --sheet:#fffdf8;
+  --ink:#22201c;
+  --ink-2:#57534a;
+  --ink-3:#8a8477;
+  --green:#2f5d47;
+  --green-d:#1d3d2e;
+  --green-t:#e4ede7;
+  --gold:#a8801f;
+  --gold-d:#6f5312;
+  --gold-t:#f4e9cd;
+  --rule:#ddd5c3;
+  --rule-s:#c6bda6;
+  --serif:'Lora',Georgia,'Times New Roman',serif;
+  --sans:'DM Sans','Helvetica Neue',Arial,sans-serif;
+  --mono:'Space Mono','SFMono-Regular',Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--paper); color:var(--ink);
+  font-family:var(--serif); font-size:17px; line-height:1.72;
+  font-feature-settings:"liga" 1;
+}
+.wrap{max-width:820px;margin:0 auto;padding:0 28px 96px}
+
+/* ---------- print button ---------- */
+.printbar{position:fixed;top:18px;right:18px;z-index:50}
+.printbtn{
+  font-family:var(--sans);font-size:13px;font-weight:500;letter-spacing:.02em;
+  background:var(--green);color:#fdfbf5;border:none;border-radius:2px;
+  padding:10px 18px;cursor:pointer;box-shadow:0 2px 10px rgba(30,60,45,.22);
+  transition:background .18s ease, transform .18s ease;
+}
+.printbtn:hover{background:var(--green-d);transform:translateY(-1px)}
+.printbtn:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+
+/* ---------- masthead ---------- */
+.mast{border-bottom:2px solid var(--green);padding:56px 0 20px;margin-bottom:44px}
+.mast .course{
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.16em;
+  text-transform:uppercase;color:var(--green);margin:0 0 22px
+}
+.mast h1{
+  font-family:var(--serif);font-weight:600;font-size:2.55rem;line-height:1.14;
+  margin:0 0 14px;letter-spacing:-.015em
+}
+.mast .sub{font-size:1.05rem;color:var(--ink-2);font-style:italic;margin:0 0 6px;max-width:60ch}
+.mast .meta{
+  font-family:var(--sans);font-size:12px;color:var(--ink-3);
+  margin-top:20px;letter-spacing:.03em
+}
+
+/* ---------- sections ---------- */
+section{margin:0 0 60px}
+.eyebrow{
+  font-family:var(--mono);font-size:12px;color:var(--gold-d);
+  letter-spacing:.1em;margin:0 0 6px
+}
+h2{
+  font-family:var(--serif);font-weight:600;font-size:1.62rem;line-height:1.25;
+  margin:0 0 6px;letter-spacing:-.01em
+}
+h2 + .lede{color:var(--ink-2);font-style:italic;margin:0 0 26px;font-size:1.02rem}
+h3{
+  font-family:var(--sans);font-weight:700;font-size:.85rem;letter-spacing:.09em;
+  text-transform:uppercase;color:var(--green);margin:36px 0 12px
+}
+p{margin:0 0 17px}
+strong{font-weight:600}
+em{font-style:italic}
+a{color:var(--green);text-decoration-thickness:1px;text-underline-offset:2px}
+
+/* ---------- the parallel-worlds signature ---------- */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:0;margin:28px 0 30px;border:1px solid var(--rule-s)}
+.duo > div{padding:20px 22px}
+.duo .left{background:var(--green-t);border-right:1px solid var(--rule-s)}
+.duo .right{background:var(--gold-t)}
+.duo h4{
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;margin:0 0 12px
+}
+.duo .left h4{color:var(--green-d)}
+.duo .right h4{color:var(--gold-d)}
+.duo p{font-size:.95rem;margin:0 0 10px;line-height:1.62}
+.duo p:last-child{margin-bottom:0}
+.duo .sym{font-family:var(--mono);font-size:1.05rem;font-weight:700;display:block;margin-bottom:2px}
+.duo .left .sym{color:var(--green)}
+.duo .right .sym{color:var(--gold-d)}
+.duo-cap{
+  font-family:var(--sans);font-size:12.5px;color:var(--ink-3);
+  text-align:center;margin:-20px 0 30px;letter-spacing:.02em
+}
+
+/* ---------- boxes ---------- */
+.box{border-left:3px solid var(--green);background:var(--sheet);padding:18px 22px;margin:26px 0}
+.box .tag{
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--green);display:block;margin-bottom:8px
+}
+.box p{margin:0 0 12px;font-size:.97rem}
+.box p:last-child{margin-bottom:0}
+.box.warn{border-left-color:var(--gold)}
+.box.warn .tag{color:var(--gold-d)}
+.box.rigor{border-left-color:var(--rule-s);background:transparent}
+.box.rigor .tag{color:var(--ink-3)}
+.box.rigor p{font-size:.92rem;color:var(--ink-2)}
+
+.read{
+  background:var(--sheet);border:1px solid var(--rule);border-radius:2px;
+  padding:16px 20px;margin:20px 0
+}
+.read .tag{
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--gold-d);display:block;margin-bottom:9px
+}
+.read ul{margin:0;padding-left:19px}
+.read li{margin-bottom:8px;font-size:.96rem;line-height:1.6}
+.read li:last-child{margin-bottom:0}
+
+/* ---------- math ---------- */
+.eq{
+  text-align:center;margin:32px 0;font-family:var(--mono);font-size:1rem;
+  color:var(--ink);line-height:1.4;padding:8px 0
+}
+.eq.big{font-size:1.1rem}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .24em}
+.frac .num{border-bottom:1.2px solid var(--ink);padding:0 .6em .24em}
+.frac .den{padding:.24em .6em 0}
+.sum{
+  display:inline-flex;flex-direction:column;align-items:center;
+  vertical-align:middle;margin:0 .5em 0 .2em;line-height:1
+}
+.sum .lim{
+  font-family:var(--mono);font-size:.58em;color:var(--ink-3);
+  letter-spacing:.01em;white-space:nowrap
+}
+.sum .lim:first-child{margin-bottom:.42em}
+.sum .lim:last-child{margin-top:.42em}
+.sum .sig{font-family:var(--serif);font-size:2.05em;line-height:1;font-weight:400}
+.raw{
+  font-family:var(--mono);font-size:15px;line-height:2.1;letter-spacing:.26em;
+  background:var(--sheet);border:1px solid var(--rule);border-radius:2px;
+  padding:18px 20px;margin:24px 0;text-align:center;color:var(--ink)
+}
+.ans{border-left:3px solid var(--rule-s);padding:14px 20px;margin:20px 0 0}
+.ans .tag{
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--ink-3);display:block;margin-bottom:10px
+}
+.ans ol{margin:0;padding-left:20px}
+.ans li{margin-bottom:9px;font-size:.93rem;color:var(--ink-2)}
+.yes{color:var(--green);font-weight:700}
+.no{color:#9c3a26;font-weight:700}
+td.mid,th.mid{text-align:center}
+td.izq,th.izq{text-align:left}
+
+/* ---------- dispositivos pedagógicos ---------- */
+.take{
+  border-left:3px solid var(--gold);background:var(--gold-t);
+  padding:15px 22px;margin:34px 0 0
+}
+.take .tag{
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--gold-d);display:block;margin-bottom:6px
+}
+.take p{margin:0;font-size:1rem;font-weight:500;line-height:1.6}
+
+.check{border:1.5px solid var(--green);background:var(--sheet);padding:19px 23px;margin:32px 0}
+.check .tag{
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--green);display:block;margin-bottom:10px
+}
+.check .q{margin:0 0 14px;font-size:1rem}
+.check details{border-top:1px dashed var(--rule-s);padding-top:11px}
+.check summary{
+  font-family:var(--sans);font-size:12.5px;font-weight:500;color:var(--green);
+  cursor:pointer;list-style:none;letter-spacing:.02em
+}
+.check summary::-webkit-details-marker{display:none}
+.check summary::before{content:"▸  "}
+.check details[open] summary::before{content:"▾  "}
+.check details p{margin:12px 0 0;font-size:.95rem;color:var(--ink-2)}
+.check details p:last-child{margin-bottom:0}
+
+.toc{background:var(--sheet);border:1px solid var(--rule);padding:26px 28px;margin:0 0 56px}
+.toc h4{
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--green);margin:0 0 6px
+}
+.toc .how{font-size:.94rem;color:var(--ink-2);margin:0 0 22px;font-style:italic}
+.toc .part{
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.11em;
+  text-transform:uppercase;color:var(--ink-3);margin:22px 0 10px;
+  padding-top:14px;border-top:1px solid var(--rule)
+}
+.toc .part.first{margin-top:0;padding-top:0;border-top:none}
+.toc ul{list-style:none;margin:0;padding:0}
+.toc li{display:flex;gap:14px;align-items:baseline;margin-bottom:8px;font-size:.96rem}
+.toc .n{font-family:var(--mono);font-size:11.5px;color:var(--gold-d);flex:0 0 30px}
+.toc a{text-decoration:none;color:var(--ink)}
+.toc a:hover{text-decoration:underline;text-decoration-color:var(--gold)}
+.m{font-family:var(--mono);font-size:.93em;background:var(--green-t);padding:.08em .34em;border-radius:2px}
+.fuente{
+  font-family:var(--sans);font-size:11.5px;color:var(--ink-3);
+  line-height:1.5;margin-top:12px!important;padding-top:9px;
+  border-top:1px solid var(--rule)
+}
+.eqname{
+  display:block;font-family:var(--sans);font-size:11px;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--ink-3);margin-top:12px
+}
+
+/* ---------- tables ---------- */
+.tw{overflow-x:auto;margin:24px 0}
+table{border-collapse:collapse;width:100%;font-family:var(--mono);font-size:13.5px}
+caption{
+  caption-side:top;text-align:left;font-family:var(--sans);font-size:12px;
+  color:var(--ink-3);padding-bottom:9px;letter-spacing:.02em
+}
+th{
+  font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:.06em;
+  text-transform:none;color:var(--ink);background:var(--green-t);
+  padding:9px 11px;text-align:right;border-bottom:1.5px solid var(--rule-s);white-space:nowrap
+}
+th:first-child{text-align:left}
+td{padding:8px 11px;text-align:right;border-bottom:1px solid var(--rule)}
+td:first-child{text-align:left}
+tbody tr:hover td{background:var(--sheet)}
+tfoot td{font-weight:700;border-top:1.5px solid var(--rule-s);border-bottom:none;background:var(--sheet)}
+.hl-pop{background:var(--green-t)!important}
+.hl-inc{background:var(--gold-t)!important}
+.newcol{position:relative}
+.newcol::after{content:"";position:absolute;inset:0;border-left:2px solid var(--gold);pointer-events:none}
+
+/* ---------- figures ---------- */
+figure{margin:32px 0;text-align:center}
+figure svg{max-width:100%;height:auto}
+figcaption{
+  font-family:var(--sans);font-size:12.5px;color:var(--ink-3);
+  margin-top:10px;line-height:1.55;max-width:56ch;margin-left:auto;margin-right:auto
+}
+.figrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px;margin:32px 0}
+.figrow figure{margin:0}
+.figrow figcaption{font-size:12px}
+
+/* svg element classes */
+.ax{stroke:var(--ink-3);stroke-width:1;fill:none}
+.grid{stroke:var(--rule);stroke-width:.6;fill:none}
+.diag{stroke:var(--gold);stroke-width:1.6;fill:none}
+.lor{stroke:var(--green);stroke-width:2.2;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.lor2{stroke:#8a5a2b;stroke-width:2;fill:none;stroke-dasharray:6 4;stroke-linejoin:round}
+.areaA{fill:var(--gold);opacity:.22}
+.areaB{fill:var(--green);opacity:.13}
+.dot{fill:var(--green)}
+.tk{font-family:'Space Mono',monospace;font-size:9px;fill:var(--ink-3)}
+.lb{font-family:'DM Sans',sans-serif;font-size:11px;fill:var(--ink-2)}
+.lbb{font-family:'DM Sans',sans-serif;font-size:11px;font-weight:700;fill:var(--ink)}
+.guide{stroke:var(--ink-3);stroke-width:.8;stroke-dasharray:3 3;fill:none}
+
+/* ---------- misc ---------- */
+.rule{border:none;border-top:1px solid var(--rule);margin:52px 0}
+ol.steps{counter-reset:s;list-style:none;padding:0;margin:24px 0}
+ol.steps li{
+  counter-increment:s;position:relative;padding-left:44px;margin-bottom:18px;font-size:.99rem
+}
+ol.steps li::before{
+  content:counter(s);position:absolute;left:0;top:1px;
+  font-family:var(--mono);font-size:12px;font-weight:700;color:var(--gold-d);
+  background:var(--gold-t);width:26px;height:26px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center
+}
+ul.plain{padding-left:20px;margin:0 0 18px}
+ul.plain li{margin-bottom:9px}
+.ex{
+  background:var(--sheet);border:1px solid var(--rule);padding:20px 24px;margin:26px 0;border-radius:2px
+}
+.ex .tag{
+  font-family:var(--sans);font-size:10.5px;font-weight:700;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--green);display:block;margin-bottom:10px
+}
+.ex ol{margin:0;padding-left:20px}
+.ex li{margin-bottom:12px;font-size:.97rem}
+.ex li:last-child{margin-bottom:0}
+footer{
+  border-top:1px solid var(--rule);margin-top:64px;padding-top:20px;
+  font-family:var(--sans);font-size:12px;color:var(--ink-3);line-height:1.7
+}
+
+@media (max-width:640px){
+  body{font-size:16px}
+  .wrap{padding:0 18px 72px}
+  .mast h1{font-size:1.95rem}
+  .duo{grid-template-columns:1fr}
+  .duo .left{border-right:none;border-bottom:1px solid var(--rule-s)}
+  .printbar{top:auto;bottom:16px;right:16px}
+}
+
+@media print{
+  .printbar{display:none}
+  body{background:#fff;font-size:10.5pt;line-height:1.5}
+  .wrap{max-width:100%;padding:0}
+  .mast{padding-top:0}
+  section{margin-bottom:24pt;break-inside:auto}
+  h2,h3{break-after:avoid}
+  figure,table,.box,.read,.duo,.ex,.eq,.take,.check,.toc{break-inside:avoid}
+  .check summary{display:none}
+  .toc{border:none;padding:0}
+  .box,.read,.ex,.duo>div{background:#fff!important}
+  a{color:var(--ink);text-decoration:none}
+  @page{margin:18mm 16mm}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<div class="printbar no-print">
+  <button class="printbtn" onclick="window.print()">Imprimir / guardar PDF</button>
+</div>
+
+<script>
+// al imprimir, abrir todas las respuestas de los checkpoints y volver a cerrarlas después
+(function(){
+  var abiertos = [];
+  function antes(){
+    abiertos = [];
+    document.querySelectorAll('details').forEach(function(d){
+      if(!d.open){ abiertos.push(d); d.open = true; }
+    });
+  }
+  function despues(){ abiertos.forEach(function(d){ d.open = false; }); abiertos = []; }
+  window.addEventListener('beforeprint', antes);
+  window.addEventListener('afterprint', despues);
+})();
+</script>
+
+<div class="wrap">
+
+<header class="mast">
+  <p class="course">Matemática 1 · Facultad de Ciencias Sociales · UdelaR</p>
+  <h1>Concentración, Curva&nbsp;de&nbsp;Lorenz e Índice&nbsp;de&nbsp;Gini</h1>
+  <p class="sub">Desde la tabla de frecuencias hasta el índice de Gini. Una introducción conceptual para quien nunca vio el tema.</p>
+  <p class="meta">Documento de estudio · Todos los cálculos verificados numéricamente</p>
+</header>
+
+<nav class="toc">
+  <h4>El recorrido</h4>
+  <p class="how">Está pensado para leerse en orden: cada sección usa lo de la anterior. Si algo no cierra, el problema casi siempre está una sección más atrás, no en la que estás.</p>
+
+  <p class="part first">Para arrancar</p>
+  <ul>
+    <li><span class="n">§ 0</span><a href="#s0">Punto de partida: ordenar veinte respuestas</a></li>
+  </ul>
+
+  <p class="part">La idea</p>
+  <ul>
+    <li><span class="n">§ 1</span><a href="#s1">No todas las variables sirven</a></li>
+    <li><span class="n">§ 2</span><a href="#s2">Qué es, entonces, la concentración</a></li>
+    <li><span class="n">§ 3</span><a href="#s3">Dos mundos paralelos</a></li>
+  </ul>
+
+  <p class="part">El ejemplo trabajado</p>
+  <ul>
+    <li><span class="n">§ 4</span><a href="#s4">La tabla, paso a paso</a></li>
+    <li><span class="n">§ 5</span><a href="#s5">Mediana y mediala: el primer diagnóstico</a></li>
+    <li><span class="n">§ 6</span><a href="#s6">La Curva de Lorenz</a></li>
+    <li><span class="n">§ 7</span><a href="#s7">Leer la curva por partes: quintiles y deciles</a></li>
+    <li><span class="n">§ 8</span><a href="#s8">Tres situaciones para calibrar el ojo</a></li>
+    <li><span class="n">§ 9</span><a href="#s9">Índice sintético de Gini</a></li>
+  </ul>
+
+  <p class="part">Interpretar y aplicar</p>
+  <ul>
+    <li><span class="n">§ 10</span><a href="#s10">Qué significa el número: una escala para orientarse</a></li>
+    <li><span class="n">§ 11</span><a href="#s11">Por qué se llama «sintético»</a></li>
+    <li><span class="n">§ 12</span><a href="#s12">Datos agrupados en intervalos</a></li>
+    <li><span class="n">§ 13</span><a href="#s13">La vuelta completa: las veinte mujeres, otra vez</a></li>
+  </ul>
+
+  <p class="part">Practicar</p>
+  <ul>
+    <li><span class="n">§ 14</span><a href="#s14">Un ejercicio de parcial, resuelto de principio a fin</a></li>
+    <li><span class="n">§ 15</span><a href="#s15">Para tener a mano</a></li>
+  </ul>
+</nav>
+
+<section id="s0">
+  <p class="eyebrow">§ 0</p>
+  <h2>Punto de partida: ordenar veinte respuestas</h2>
+  <p class="lede">Antes de medir cómo se reparte algo hay que saber leer una tabla de frecuencias. Empecemos por ahí, sin dar nada por sabido.</p>
+
+  <p>Un equipo de investigación entrevista a <strong>veinte mujeres</strong> y les hace una sola pregunta: <em>¿cuántos hijos tiene?</em> Estas son las respuestas, anotadas en el orden en que fueron llegando:</p>
+
+  <p class="raw">2&nbsp; 0&nbsp; 1&nbsp; 3&nbsp; 2&nbsp; 1&nbsp; 4&nbsp; 2&nbsp; 0&nbsp; 1<br>2&nbsp; 3&nbsp; 1&nbsp; 2&nbsp; 0&nbsp; 3&nbsp; 1&nbsp; 2&nbsp; 4&nbsp; 3</p>
+
+  <p>Así, en bruto, no se entiende nada. Y ese <em>es</em> el punto: la tabla de frecuencias existe para convertir un montón desordenado en algo que se pueda mirar.</p>
+
+  <div class="read">
+    <span class="tag">Vocabulario mínimo</span>
+    <ul>
+      <li><strong>Unidad de análisis</strong> — cada mujer entrevistada. Es «de quién» estamos hablando.</li>
+      <li><strong>Variable</strong> — el número de hijos. Es «qué» le medimos a cada unidad.</li>
+      <li><strong>Tipo de variable</strong> — cuantitativa discreta: son números, y solo pueden ser enteros. Nadie tiene 2,4 hijos.</li>
+      <li><strong>n</strong> — el tamaño de la muestra. Acá <span class="m">n = 20</span>.</li>
+      <li><strong>x<sub>i</sub></strong> — los valores que efectivamente aparecieron: 0, 1, 2, 3 y 4.</li>
+    </ul>
+  </div>
+
+  <h3>Paso 1 · Contar</h3>
+
+  <p>Recorremos la lista y llevamos la cuenta de cuántas veces aparece cada valor. Eso se llama <strong>frecuencia absoluta</strong> y se anota <span class="m">n<sub>i</sub></span>.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 1 · El conteo crudo</caption>
+    <thead><tr><th>Hijos (x<sub>i</sub>)</th><th>Conteo</th><th>n<sub>i</sub></th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>|||</td><td>3</td></tr>
+      <tr><td>1</td><td>|||||</td><td>5</td></tr>
+      <tr><td>2</td><td>||||||</td><td>6</td></tr>
+      <tr><td>3</td><td>||||</td><td>4</td></tr>
+      <tr><td>4</td><td>||</td><td>2</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td>&nbsp;</td><td>20</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p>Los valores van <strong>siempre ordenados de menor a mayor</strong>. No es una manía: más adelante todo el capítulo de concentración depende de ese orden.</p>
+
+  <figure>
+    <svg viewBox="0 0 360 246" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Diagrama de barras del número de hijos</title>
+      <desc>Cinco barras: tres mujeres sin hijos, cinco con uno, seis con dos, cuatro con tres y dos con cuatro.</desc>
+      <text class="lb" x="50" y="22">n<tspan font-size="8" dy="2">i</tspan></text>
+      <line class="grid" x1="50" y1="146" x2="330" y2="146"/>
+      <line class="grid" x1="50" y1="92" x2="330" y2="92"/>
+      <line class="grid" x1="50" y1="38" x2="330" y2="38"/>
+      <rect x="58" y="119" width="40" height="81" fill="#e4ede7" stroke="#2f5d47" stroke-width="1.2"/>
+      <rect x="114" y="65" width="40" height="135" fill="#e4ede7" stroke="#2f5d47" stroke-width="1.2"/>
+      <rect x="170" y="38" width="40" height="162" fill="#cfe0d6" stroke="#2f5d47" stroke-width="1.6"/>
+      <rect x="226" y="92" width="40" height="108" fill="#e4ede7" stroke="#2f5d47" stroke-width="1.2"/>
+      <rect x="282" y="146" width="40" height="54" fill="#e4ede7" stroke="#2f5d47" stroke-width="1.2"/>
+      <line class="ax" x1="50" y1="30" x2="50" y2="200"/>
+      <line class="ax" x1="50" y1="200" x2="330" y2="200"/>
+      <text class="tk" x="44" y="203" text-anchor="end">0</text>
+      <text class="tk" x="44" y="149" text-anchor="end">2</text>
+      <text class="tk" x="44" y="95" text-anchor="end">4</text>
+      <text class="tk" x="44" y="41" text-anchor="end">6</text>
+      <text class="lbb" x="78" y="113" text-anchor="middle">3</text>
+      <text class="lbb" x="134" y="59" text-anchor="middle">5</text>
+      <text class="lbb" x="190" y="32" text-anchor="middle">6</text>
+      <text class="lbb" x="246" y="86" text-anchor="middle">4</text>
+      <text class="lbb" x="302" y="140" text-anchor="middle">2</text>
+      <text class="tk" x="78" y="216" text-anchor="middle">0</text>
+      <text class="tk" x="134" y="216" text-anchor="middle">1</text>
+      <text class="tk" x="190" y="216" text-anchor="middle">2</text>
+      <text class="tk" x="246" y="216" text-anchor="middle">3</text>
+      <text class="tk" x="302" y="216" text-anchor="middle">4</text>
+      <text class="lb" x="190" y="238" text-anchor="middle">x<tspan font-size="8" dy="2">i</tspan><tspan dy="-2"> = cantidad de hijos</tspan></text>
+    </svg>
+    <figcaption>La columna n<sub>i</sub>, dibujada. La barra más alta —el valor que más se repite— es la <strong>moda</strong>.</figcaption>
+  </figure>
+
+  <h3>Paso 2 · Pasar a proporciones</h3>
+
+  <p>«Seis mujeres» no dice mucho si no sabemos sobre cuántas. La <strong>frecuencia relativa</strong> <span class="m">h<sub>i</sub></span> resuelve eso: es la frecuencia absoluta dividida entre el total.</p>
+
+  <p class="eq">h<sub>i</sub> = <span class="frac"><span class="num">n<sub>i</sub></span><span class="den">n</span></span> &nbsp;&nbsp;→&nbsp;&nbsp; h<sub>2</sub> = <span class="frac"><span class="num">6</span><span class="den">20</span></span> = 0,30</p>
+
+  <p>Multiplicada por 100 son porcentajes: 0,30 es el 30&nbsp;%. Como acá <span class="m">n = 20</span>, cada mujer vale exactamente 0,05 —un 5&nbsp;%—, y por eso todos los números salen redondos.</p>
+
+  <h3>Paso 3 · Acumular</h3>
+
+  <p>Muchas preguntas no son sobre un valor suelto sino sobre <em>un valor y todos los anteriores</em>. Para eso se acumula: se va sumando hacia abajo.</p>
+
+  <ul class="plain">
+    <li><strong>N<sub>i</sub></strong> — frecuencia absoluta acumulada. Cuántas mujeres tienen <em>ese valor o menos</em>. Se suman las n<sub>i</sub>.</li>
+    <li><strong>F*(x<sub>i</sub>)</strong> — frecuencia relativa acumulada. Lo mismo, en proporción. Se suman las h<sub>i</sub>.</li>
+  </ul>
+
+  <div class="tw">
+  <table>
+    <caption>La matriz de datos completa (n = 20)</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th>h<sub>i</sub></th><th>N<sub>i</sub></th><th>F*(x<sub>i</sub>)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>3</td><td>0,15</td><td>3</td><td>0,15</td></tr>
+      <tr><td>1</td><td>5</td><td>0,25</td><td>8</td><td>0,40</td></tr>
+      <tr><td>2</td><td>6</td><td>0,30</td><td>14</td><td>0,70</td></tr>
+      <tr><td>3</td><td>4</td><td>0,20</td><td>18</td><td>0,90</td></tr>
+      <tr><td>4</td><td>2</td><td>0,10</td><td>20</td><td>1,00</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td>20</td><td>1,00</td><td>&nbsp;</td><td>&nbsp;</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p>Fijate cómo se arma la acumulada, fila por fila: 3 &nbsp;→&nbsp; 3+5 = 8 &nbsp;→&nbsp; 8+6 = 14 &nbsp;→&nbsp; 14+4 = 18 &nbsp;→&nbsp; 18+2 = 20. Y en proporciones, exactamente igual: 0,15 &nbsp;→&nbsp; 0,40 &nbsp;→&nbsp; 0,70 &nbsp;→&nbsp; 0,90 &nbsp;→&nbsp; 1,00.</p>
+
+  <div class="read">
+    <span class="tag">Cómo se lee cada fila</span>
+    <ul>
+      <li><strong>Fila del 0:</strong> tres mujeres no tienen hijos; son el 15&nbsp;% de la muestra. Las acumuladas repiten los mismos números porque no hay nada antes del 0.</li>
+      <li><strong>Fila del 1:</strong> cinco mujeres tienen un hijo (25&nbsp;%); ocho mujeres tienen <em>un hijo o menos</em> (40&nbsp;%).</li>
+      <li><strong>Fila del 2:</strong> seis mujeres tienen dos hijos (30&nbsp;%); catorce tienen <em>dos hijos o menos</em> (70&nbsp;%).</li>
+      <li><strong>Fila del 3:</strong> cuatro mujeres tienen tres hijos (20&nbsp;%); dieciocho tienen <em>tres o menos</em> (90&nbsp;%).</li>
+      <li><strong>Fila del 4:</strong> dos mujeres tienen cuatro hijos (10&nbsp;%); veinte tienen <em>cuatro o menos</em>, o sea todas (100&nbsp;%).</li>
+    </ul>
+  </div>
+
+  <h3>Cómo se leen estos símbolos en voz alta</h3>
+
+  <p>Si nunca leíste notación matemática, esto no es un detalle menor: la mitad de la dificultad de un texto de estadística es que uno no sabe <em>pronunciar</em> lo que está mirando, y entonces lo saltea.</p>
+
+  <div class="tw">
+  <table>
+    <caption>El abecedario de la tabla de frecuencias</caption>
+    <thead><tr><th class="mid">Se escribe</th><th>Se dice</th><th class="izq">Y quiere decir</th></tr></thead>
+    <tbody>
+      <tr><td class="mid">x<sub>i</sub></td><td>«equis sub i»</td><td class="izq">el valor que está en la fila i</td></tr>
+      <tr><td class="mid">n<sub>i</sub></td><td>«ene sub i»</td><td class="izq">cuántos casos hay en la fila i</td></tr>
+      <tr><td class="mid">n</td><td>«ene»</td><td class="izq">el total de casos de la muestra</td></tr>
+      <tr><td class="mid">k</td><td>«ka»</td><td class="izq">cuántas filas tiene la tabla</td></tr>
+      <tr><td class="mid">h<sub>i</sub></td><td>«hache sub i»</td><td class="izq">qué proporción de la muestra es la fila i</td></tr>
+      <tr><td class="mid">N<sub>i</sub></td><td>«ene mayúscula sub i»</td><td class="izq">cuántos casos hay hasta la fila i, inclusive</td></tr>
+      <tr><td class="mid">F*(x<sub>i</sub>)</td><td>«efe asterisco de equis sub i»</td><td class="izq">qué proporción hay hasta la fila i, inclusive</td></tr>
+      <tr><td class="mid">∑</td><td>«sumatoria»</td><td class="izq">sumá todo lo que viene a la derecha</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box rigor">
+    <span class="tag">La regla de las mayúsculas</span>
+    <p>Notá el patrón: <strong>la minúscula es la fila suelta, la mayúscula es lo acumulado</strong>. <span class="m">n<sub>i</sub></span> contra <span class="m">N<sub>i</sub></span>. Esa convención se repite en todo el documento, así que si más adelante te encontrás una letra en mayúscula, ya sabés que viene acumulando algo.</p>
+  </div>
+
+  <div class="box">
+    <span class="tag">Cuatro controles antes de seguir</span>
+    <p>Si alguno de estos falla, hay un error de cuenta en algún lado:</p>
+    <p>① La suma de las <span class="m">n<sub>i</sub></span> tiene que dar <span class="m">n</span>. &nbsp;② La suma de las <span class="m">h<sub>i</sub></span> tiene que dar <span class="m">1</span>. &nbsp;③ El último <span class="m">N<sub>i</sub></span> tiene que ser <span class="m">n</span>. &nbsp;④ El último <span class="m">F*</span> tiene que ser <span class="m">1</span>.</p>
+  </div>
+
+  <h3>La media</h3>
+
+  <p>Se puede calcular por dos caminos, y tienen que dar lo mismo. El primero es el bruto: sumar las veinte respuestas y dividir entre veinte.</p>
+
+  <p class="eq">2+0+1+3+2+1+4+2+0+1+2+3+1+2+0+3+1+2+4+3 = 37</p>
+  <p class="eq big">media = <span class="frac"><span class="num">37</span><span class="den">20</span></span> = 1,85</p>
+
+  <p>El segundo camino usa la tabla, y es el que vas a usar siempre. La idea es que multiplicar por <span class="m">n<sub>i</sub></span> es una forma abreviada de sumar el mismo número varias veces: en lugar de escribir 2+2+2+2+2+2, escribimos 2×6.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Aparece la columna x<sub>i</sub> n<sub>i</sub></caption>
+    <thead><tr><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th class="newcol">x<sub>i</sub> n<sub>i</sub></th><th class="izq">Qué representa</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>3</td><td class="hl-inc">0</td><td class="izq">los hijos que suman entre las 3 sin hijos</td></tr>
+      <tr><td>1</td><td>5</td><td class="hl-inc">5</td><td class="izq">los hijos que suman entre las 5 con un hijo</td></tr>
+      <tr><td>2</td><td>6</td><td class="hl-inc">12</td><td class="izq">los hijos que suman entre las 6 con dos hijos</td></tr>
+      <tr><td>3</td><td>4</td><td class="hl-inc">12</td><td class="izq">los hijos que suman entre las 4 con tres hijos</td></tr>
+      <tr><td>4</td><td>2</td><td class="hl-inc">8</td><td class="izq">los hijos que suman entre las 2 con cuatro hijos</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>20</td><td>37</td><td class="izq">total de hijos del grupo</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p class="eq big">
+    media =
+    <span class="frac">
+      <span class="num"><span class="sum"><span class="lim">k</span><span class="sig">∑</span><span class="lim">i=1</span></span> x<sub>i</sub> n<sub>i</sub></span>
+      <span class="den">n</span>
+    </span>
+    =
+    <span class="frac"><span class="num">37</span><span class="den">20</span></span>
+    = 1,85
+    <span class="eqname">media aritmética a partir de la tabla</span>
+  </p>
+
+  <div class="box rigor">
+    <span class="tag">Cómo se lee ese símbolo</span>
+    <p>La letra griega sigma mayúscula, <span class="m">∑</span>, quiere decir «sumá todo esto». Lo que está <em>abajo</em> del símbolo indica desde dónde arranca el conteo de filas (<span class="m">i = 1</span>, la primera) y lo que está <em>arriba</em> hasta dónde llega (<span class="m">k</span>, la última). Lo que viene <em>a la derecha</em> es lo que hay que sumar, fila por fila.</p>
+    <p>Ojo con no confundir dos cosas que se parecen: el <span class="m">i</span> chiquito de <span class="m">x<sub>i</sub></span> y <span class="m">n<sub>i</sub></span> es un <em>subíndice</em>, y solo significa «el de la fila i». No es un exponente ni una operación.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Dos letras que se confunden todo el tiempo</span>
+    <p><span class="m">n</span> es <strong>cuántos casos hay</strong>. Acá, 20 mujeres.</p>
+    <p><span class="m">k</span> es <strong>cuántas filas tiene la tabla</strong>. Acá, 5 —porque las respuestas distintas fueron cinco: 0, 1, 2, 3 y 4.</p>
+    <p>Por eso la sumatoria va de <span class="m">i = 1</span> hasta <span class="m">k</span>: <strong>recorre filas, no personas</strong>. Cada fila ya trae adentro a toda su gente, metida en el <span class="m">n<sub>i</sub></span> que la multiplica. Por eso multiplicar por <span class="m">n<sub>i</sub></span> alcanza, y no hay que sumar veinte veces.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Interpretar, no solo calcular</span>
+    <p>La media da <strong>1,85 hijos</strong>, y <strong>ninguna mujer de la muestra tiene 1,85 hijos</strong>. Eso no es un error: la media es un resumen del grupo, no la descripción de nadie en particular. Es el número que tendría cada una <em>si los 37 hijos se repartieran en partes iguales entre las veinte</em>.</p>
+  </div>
+
+  <h3>Mediana y moda</h3>
+
+  <p>Con la tabla ya armada salen casi gratis:</p>
+
+  <ul class="plain">
+    <li><strong>Mediana = 2.</strong> Es el primer valor donde <span class="m">F*</span> alcanza o supera 0,5. Acá <span class="m">F*(1) = 0,40</span> todavía no llega, y <span class="m">F*(2) = 0,70</span> ya la pasa. Se lee: <em>la mitad de las mujeres tiene dos hijos o menos</em>.</li>
+    <li><strong>Moda = 2.</strong> Es el valor con mayor <span class="m">n<sub>i</sub></span>: la respuesta más repetida. Es la barra más alta del gráfico.</li>
+  </ul>
+
+  <p>Que las tres medidas —media 1,85, mediana 2, moda 2— queden cerca entre sí indica una distribución bastante pareja, sin valores extremos que tironeen del promedio.</p>
+
+  <h3>El diccionario que hay que memorizar</h3>
+
+  <p>Acá se pierden casi todos los puntos en los parciales, y no por no saber calcular sino por no traducir bien la consigna. Antes de buscar ningún número, traducí la frase a un símbolo.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Cómo traducir la consigna · las cuatro frases que siempre aparecen</caption>
+    <thead><tr>
+      <th>La consigna dice</th>
+      <th class="mid">Símbolo</th>
+      <th class="mid">Cantidad<br>de mujeres</th>
+      <th class="mid">Proporción</th>
+      <th class="mid">Resultado<br>si k = 2</th>
+    </tr></thead>
+    <tbody>
+      <tr><td>a lo sumo k</td><td class="mid">≤ k</td><td class="mid">N(k)</td><td class="mid">F*(k)</td><td class="mid">14 &nbsp;(70&nbsp;%)</td></tr>
+      <tr><td>menos de k</td><td class="mid">&lt; k</td><td class="mid">N(anterior)</td><td class="mid">F*(anterior)</td><td class="mid">8 &nbsp;(40&nbsp;%)</td></tr>
+      <tr><td>al menos k</td><td class="mid">≥ k</td><td class="mid">n − N(anterior)</td><td class="mid">1 − F*(anterior)</td><td class="mid">12 &nbsp;(60&nbsp;%)</td></tr>
+      <tr><td>más de k</td><td class="mid">&gt; k</td><td class="mid">n − N(k)</td><td class="mid">1 − F*(k)</td><td class="mid">6 &nbsp;(30&nbsp;%)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Qué quiere decir «anterior»</span>
+    <p><strong>La fila de arriba en la tabla, no el número k − 1.</strong> Acá coinciden, porque los valores van de uno en uno: la fila anterior al 2 es el 1. Pero si la variable tomara los valores 5, 10, 15, 20 y 25, la fila anterior al 15 sería <strong>el 10</strong>, no el 14.</p>
+    <p>Por eso conviene leer siempre <em>la tabla</em> y no calcular de memoria: buscás la fila de k, y si la consigna deja a k afuera, subís un renglón.</p>
+  </div>
+
+  <p>Las dos columnas del medio dicen lo mismo con distinta unidad: una te devuelve <strong>cuántas mujeres</strong>, la otra <strong>qué proporción</strong>. Elegís según lo que pida la consigna. Sustituyendo k = 2 en la tercera fila, por ejemplo:</p>
+
+  <p class="eq">al menos 2 &nbsp;→&nbsp; n − N(1) = 20 − 8 = 12 &nbsp;&nbsp;|&nbsp;&nbsp; 1 − F*(1) = 1 − 0,40 = 0,60</p>
+
+  <div class="box">
+    <span class="tag">Las dos reglas de fondo</span>
+    <p><strong>Primera:</strong> «a lo sumo» y «al menos» <em>incluyen</em> a k. «Menos de» y «más de» lo dejan afuera. Por eso <span class="m">&lt; k</span> se lee en la fila de arriba.</p>
+    <p><strong>Segunda:</strong> las de <em>arriba</em> (≥ y &gt;) siempre se resuelven <strong>restándole al total</strong>, porque la tabla acumula desde abajo. Nunca hay una columna que acumule para el otro lado: se calcula por complemento.</p>
+  </div>
+
+  <div class="ex">
+    <span class="tag">Ejercicio resuelto</span>
+    <p>Con la tabla de las veinte mujeres, respondé:</p>
+    <ol>
+      <li>¿Cuántas mujeres no tienen hijos? ¿Qué porcentaje representan?</li>
+      <li>¿Cuántas tienen exactamente 2 hijos?</li>
+      <li>¿Cuántas tienen <strong>a lo sumo</strong> 2 hijos?</li>
+      <li>¿Cuántas tienen <strong>al menos</strong> 3 hijos?</li>
+      <li>¿Cuántas tienen <strong>más de</strong> 1 hijo?</li>
+      <li>¿Cuántas tienen <strong>menos de</strong> 3 hijos?</li>
+      <li>¿Cuántas tienen entre 1 y 3 hijos, inclusive?</li>
+      <li>Si el equipo elige una entrevistada al azar, ¿qué proporción de chance hay de que tenga más de dos hijos?</li>
+    </ol>
+    <div class="ans">
+      <span class="tag">Respuestas</span>
+      <ol>
+        <li><strong>3 mujeres, 15&nbsp;%.</strong> Directo de n<sub>1</sub> y h<sub>1</sub>, sin acumular nada.</li>
+        <li><strong>6 mujeres, 30&nbsp;%.</strong> También directo, fila del 2.</li>
+        <li>≤ 2 → se lee la acumulada en la fila del 2: <strong>N(2) = 14 mujeres, F*(2) = 70&nbsp;%.</strong></li>
+        <li>≥ 3 → complemento de «a lo sumo 2»: <strong>20 − 14 = 6 mujeres, 1 − 0,70 = 30&nbsp;%.</strong> Notá que 3 y 4 son complementarias y suman 20.</li>
+        <li>&gt; 1 → <strong>20 − N(1) = 20 − 8 = 12 mujeres, 60&nbsp;%.</strong></li>
+        <li>&lt; 3 → es lo mismo que ≤ 2: <strong>14 mujeres, 70&nbsp;%.</strong> Coinciden porque la variable es discreta y no existen valores entre 2 y 3.</li>
+        <li>Entre 1 y 3 inclusive → <strong>N(3) − N(0) = 18 − 3 = 15 mujeres, 75&nbsp;%.</strong> Se resta la fila <em>anterior</em> al 1, no la del 1: si restaras N(1) estarías sacando también a las que tienen exactamente un hijo.</li>
+        <li>&gt; 2 → <strong>1 − F*(2) = 1 − 0,70 = 0,30.</strong> Es la misma cuenta del punto 4 leída como proporción del total.</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">El error clásico del punto 7</span>
+    <p>Para «entre a y b, inclusive» la resta es <span class="m">N(b) − N(a−1)</span>, no <span class="m">N(b) − N(a)</span>. Un truco para no equivocarse: contá a mano en un caso chico y comparalo con la fórmula. Acá, 5 + 6 + 4 = 15. Coincide.</p>
+  </div>
+
+  <h3>El puente hacia lo que sigue</h3>
+
+  <p>Guardá un número de esta sección: <strong>Σ x<sub>i</sub> n<sub>i</sub> = 37</strong>. Lo usamos para calcular la media, pero mirá lo que es en sí mismo: <strong>el total de hijos que tiene el grupo</strong>. Es una cantidad que existe, que se puede contar, que está repartida de manera desigual entre las veinte entrevistadas.</p>
+
+  <p>Todo el resto de este documento sale de esa observación. Cuando esa suma significa algo en el mundo real, se abre una pregunta nueva que ni la media ni la mediana contestan: <strong>¿cómo se reparte ese total?</strong> Esa pregunta se llama concentración, y empieza en la página siguiente.</p>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Una tabla de frecuencias no agrega información: la ordena. Todo lo que sigue en este documento se lee desde ahí.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s1">
+  <p class="eyebrow">§ 1</p>
+  <h2>No todas las variables sirven</h2>
+  <p class="lede">Hay una pregunta previa que decide si el tema se puede aplicar o no.</p>
+
+  <p>Cuando trabajamos con una distribución de frecuencias, es habitual calcular la suma de todos los valores de la variable:</p>
+
+  <p class="eq big">
+    <span class="sum"><span class="lim">k</span><span class="sig">∑</span><span class="lim">i=1</span></span>
+    x<sub>i</sub> n<sub>i</sub>
+  </p>
+
+  <p>La pregunta es: <strong>¿esa suma significa algo en el mundo real?</strong> A veces sí y a veces no, y la diferencia lo cambia todo.</p>
+
+  <div class="duo">
+    <div class="left">
+      <h4>Sí significa algo</h4>
+      <p><span class="sym">Sueldos</span>Si la variable es el sueldo de los empleados de una empresa, la suma es <strong>el monto total que la empresa paga en sueldos</strong>. Es una cantidad que existe, que aparece en un balance, que se puede repartir de distintas maneras.</p>
+    </div>
+    <div class="right">
+      <h4>No significa nada</h4>
+      <p><span class="sym">Alturas</span>Si la variable es la altura de una muestra de personas, la suma es la altura que tendríamos <strong>si apiláramos a las personas una arriba de la otra</strong>. Es un número perfectamente calculable y perfectamente inútil.</p>
+    </div>
+  </div>
+  <p class="duo-cap">El mismo cálculo, dos estatus completamente distintos.</p>
+
+  <p>Todo lo que sigue en este capítulo <strong>solo se aplica a variables del primer tipo</strong>: aquellas donde el total tiene sentido porque es una masa que se reparte entre los integrantes de la muestra.</p>
+
+  <div class="read">
+    <span class="tag">Cómo reconocerlas</span>
+    <ul>
+      <li><strong>Cuantitativa.</strong> Sin esto ni siquiera podemos sumar.</li>
+      <li><strong>No negativa.</strong> No existen ingresos de −500.</li>
+      <li><strong>Aditiva.</strong> Existe un total, y ese total es una cosa real que se reparte.</li>
+    </ul>
+  </div>
+
+  <div class="tw">
+  <table>
+    <caption>El test aplicado a variables que vas a encontrar seguido</caption>
+    <thead><tr><th>Variable</th><th class="mid">¿Pasa?</th><th class="izq">Qué sería Σ x<sub>i</sub> n<sub>i</sub></th></tr></thead>
+    <tbody>
+      <tr><td>Ingreso mensual</td><td class="mid"><span class="yes">sí</span></td><td class="izq">el ingreso total de la muestra</td></tr>
+      <tr><td>Hectáreas por establecimiento</td><td class="mid"><span class="yes">sí</span></td><td class="izq">la tierra total del padrón</td></tr>
+      <tr><td>Facturación por empresa</td><td class="mid"><span class="yes">sí</span></td><td class="izq">el tamaño total del mercado</td></tr>
+      <tr><td>Población por ciudad</td><td class="mid"><span class="yes">sí</span></td><td class="izq">la población total del país</td></tr>
+      <tr><td>Horas extra por trabajador</td><td class="mid"><span class="yes">sí</span></td><td class="izq">las horas extra totales pagadas</td></tr>
+      <tr><td>Hijos por mujer</td><td class="mid"><span class="yes">sí</span></td><td class="izq">los hijos totales del grupo</td></tr>
+      <tr><td>Altura</td><td class="mid"><span class="no">no</span></td><td class="izq">la altura de una torre humana</td></tr>
+      <tr><td>Edad</td><td class="mid"><span class="no">no</span></td><td class="izq">nada; los años no se reparten</td></tr>
+      <tr><td>Temperatura</td><td class="mid"><span class="no">no</span></td><td class="izq">nada; no existe un «calor total»</td></tr>
+      <tr><td>Puntaje en una escala de actitudes</td><td class="mid"><span class="no">no</span></td><td class="izq">nada; el puntaje no es una cantidad repartible</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La columna del medio no depende de la estadística sino del sentido común aplicado al objeto de estudio. Si no podés terminar la frase «el total es…» con algo que exista, la variable no entra.</p>
+
+  <div class="box warn">
+    <span class="tag">Ojo con la confusión más común</span>
+    <p><strong>Concentración no es lo mismo que dispersión.</strong> La dispersión —varianza, desvío estándar— mide qué tan desparramados están los datos alrededor del promedio. Se puede calcular para la altura sin problema. La concentración mide <em>quién se queda con qué parte de la torta</em>, y para eso hace falta que haya torta.</p>
+  </div>
+
+  <p>De acá en adelante, para fijar ideas, hablaremos siempre del <strong>ingreso</strong>. Pero conviene tener presente que exactamente el mismo aparato se usa para estudiar la concentración de la tierra, de la facturación de un mercado o del uso de una prestación social.</p>
+
+  <div class="check">
+    <span class="tag">Pará y pensá</span>
+    <p class="q">Un diario publica la cantidad de goles que hizo cada jugador del campeonato. ¿Esa variable pasa el test de la suma?</p>
+    <details><summary>Ver la respuesta</summary>
+    <p><strong>Sí.</strong> Σ x<sub>i</sub>n<sub>i</sub> es la cantidad total de goles del campeonato: una cantidad que existe, que se puede contar y que está repartida de forma muy desigual entre los jugadores. Se le puede calcular curva de Lorenz y Gini sin problema.</p>
+    <p>Y de paso: probá con la <em>estatura</em> de esos mismos jugadores. La suma da un número, pero no es nada.</p>
+    </details>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Si no podés terminar la frase «el total es…» con algo que exista en el mundo, la variable no entra en este capítulo.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s2">
+  <p class="eyebrow">§ 2</p>
+  <h2>Qué es, entonces, la concentración</h2>
+  <p class="lede">El promedio contesta una pregunta que muchas veces no es la que importa.</p>
+
+  <p>Dos países pueden tener exactamente el mismo ingreso promedio y ser sociedades completamente distintas: en uno todos ganan parecido, en el otro un puñado de personas se lleva la mitad de todo. El promedio no los distingue, porque el promedio no fue diseñado para eso.</p>
+
+  <p>Y no hace falta imaginarse países enteros para verlo. Alcanza con dos grupos de cinco personas:</p>
+
+  <div class="tw">
+  <table>
+    <caption>Mismo total, mismo promedio, dos mundos</caption>
+    <thead><tr><th>&nbsp;</th><th>Los cinco ingresos</th><th class="mid">Total</th><th class="mid">Media</th><th class="mid">Mediana</th><th class="mid">I<sub>G</sub></th></tr></thead>
+    <tbody>
+      <tr><td>Grupo A</td><td>18, 19, 20, 21, 22</td><td class="mid">100</td><td class="mid">20</td><td class="mid">20</td><td class="mid">0,040</td></tr>
+      <tr><td>Grupo B</td><td>2, 3, 5, 10, 80</td><td class="mid">100</td><td class="mid">20</td><td class="mid">5</td><td class="mid">0,652</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>La media vale 20 en los dos casos y no distingue absolutamente nada. La mediana ya empieza a delatar la diferencia. Y el índice que vamos a construir en este capítulo la separa sin ambigüedad: <strong>0,04 contra 0,652</strong>. En el grupo B, una sola persona se lleva el 80&nbsp;% de todo.</p>
+
+  <p>La concentración cambia la pregunta. Ya no preguntamos <em>cuánto hay en promedio</em>, sino <strong>cómo se reparte el total entre los integrantes de la muestra</strong>.</p>
+
+  <h3>Una imagen para tener en la cabeza</h3>
+
+  <p>Poné diez personas en fila, <strong>ordenadas de la que menos tiene a la que más tiene</strong>. Arriba, cada una ocupa el mismo lugar: son diez personas, una décima parte de la fila cada una. Abajo, en cambio, cada una ocupa el pedazo de ingreso que le corresponde.</p>
+
+  <figure>
+    <svg viewBox="0 0 560 232" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>La misma fila, medida de dos maneras</title>
+      <desc>Una barra dividida en diez partes iguales representa a las personas; debajo, otra barra dividida en pedazos muy desiguales representa el ingreso de cada una.</desc>
+      <text class="lbb" x="280" y="16" text-anchor="middle" fill="#2f5d47">la mitad de la gente</text>
+      <line class="guide" x1="280" y1="24" x2="280" y2="40"/>
+      <rect x="40" y="40" width="240" height="32" fill="#cfe0d6"/>
+      <rect x="280" y="40" width="240" height="32" fill="#eef4f0"/>
+      <g stroke="#fffdf8" stroke-width="1.6">
+        <line x1="88" y1="40" x2="88" y2="72"/><line x1="136" y1="40" x2="136" y2="72"/>
+        <line x1="184" y1="40" x2="184" y2="72"/><line x1="232" y1="40" x2="232" y2="72"/>
+        <line x1="280" y1="40" x2="280" y2="72"/><line x1="328" y1="40" x2="328" y2="72"/>
+        <line x1="376" y1="40" x2="376" y2="72"/><line x1="424" y1="40" x2="424" y2="72"/>
+        <line x1="472" y1="40" x2="472" y2="72"/>
+      </g>
+      <rect x="40" y="40" width="480" height="32" fill="none" stroke="#2f5d47" stroke-width="1.2"/>
+      <g stroke="#c6bda6" stroke-width="0.8">
+        <line x1="88" y1="72" x2="48" y2="152"/><line x1="136" y1="72" x2="56" y2="152"/>
+        <line x1="184" y1="72" x2="72" y2="152"/><line x1="232" y1="72" x2="88" y2="152"/>
+        <line x1="328" y1="72" x2="144" y2="152"/><line x1="376" y1="72" x2="192" y2="152"/>
+        <line x1="424" y1="72" x2="256" y2="152"/><line x1="472" y1="72" x2="360" y2="152"/>
+      </g>
+      <line x1="280" y1="72" x2="112" y2="152" stroke="#a8801f" stroke-width="2"/>
+      <rect x="40" y="152" width="72" height="32" fill="#ecdcb0"/>
+      <rect x="112" y="152" width="408" height="32" fill="#f8f1de"/>
+      <g stroke="#fffdf8" stroke-width="1.6">
+        <line x1="48" y1="152" x2="48" y2="184"/><line x1="56" y1="152" x2="56" y2="184"/>
+        <line x1="72" y1="152" x2="72" y2="184"/><line x1="88" y1="152" x2="88" y2="184"/>
+        <line x1="112" y1="152" x2="112" y2="184"/><line x1="144" y1="152" x2="144" y2="184"/>
+        <line x1="192" y1="152" x2="192" y2="184"/><line x1="256" y1="152" x2="256" y2="184"/>
+        <line x1="360" y1="152" x2="360" y2="184"/>
+      </g>
+      <rect x="40" y="152" width="480" height="32" fill="none" stroke="#a8801f" stroke-width="1.2"/>
+      <line class="guide" x1="112" y1="184" x2="112" y2="200"/>
+      <text class="lbb" x="112" y="214" text-anchor="middle" fill="#8a5a2b">se lleva esto</text>
+    </svg>
+    <figcaption>Arriba, las diez personas: cada una ocupa exactamente la misma décima parte. Abajo, lo que aporta cada una al total: la última sola se lleva un tercio. La línea dorada une los dos «mitad de camino».</figcaption>
+  </figure>
+
+  <p>Las cinco personas de la izquierda son <strong>la mitad de la fila</strong> y se reparten <strong>el 15&nbsp;% del ingreso</strong>. Esa desproporción —la mitad de la gente contra un séptimo de la plata— es la concentración, dibujada. Y notá que si el reparto fuera perfectamente equitativo, las dos barras estarían divididas exactamente igual: los cortes de arriba coincidirían con los de abajo y las líneas que las unen serían todas verticales.</p>
+
+  <p>Guardá esa imagen, porque la Curva de Lorenz del §&nbsp;6 no es otra cosa: <strong>la barra de arriba puesta en el eje horizontal y la de abajo en el vertical</strong>.</p>
+
+  <div class="box">
+    <span class="tag">Definición de trabajo</span>
+    <p>Existe <strong>concentración</strong> cuando un determinado porcentaje de la muestra acumula un porcentaje <em>diferente</em> del total de la variable.</p>
+    <p>Si el 90&nbsp;% del ingreso total lo gana el 15&nbsp;% de la población, hay concentración: apenas queda el 10&nbsp;% del ingreso para repartir entre el 85&nbsp;% restante.</p>
+  </div>
+
+  <p>Fijate en la estructura de esa frase, porque es la estructura de todo el tema: <strong>un porcentaje de gente, un porcentaje de plata</strong>. Siempre dos porcentajes. Siempre comparándolos.</p>
+
+  <p>Y de ahí sale de manera natural cuál es el patrón de comparación. Si el reparto fuera perfectamente equitativo, el 20&nbsp;% de la gente tendría el 20&nbsp;% del ingreso, el 50&nbsp;% tendría el 50&nbsp;%, y así con cualquier porcentaje. <strong>Los dos números coincidirían siempre.</strong> Toda la maquinaria que sigue no es más que una manera prolija de medir cuánto se apartan de esa coincidencia.</p>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Concentración siempre es dos porcentajes comparados: uno de gente y uno del total. Nunca uno solo.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s3">
+  <p class="eyebrow">§ 3</p>
+  <h2>Dos mundos paralelos</h2>
+  <p class="lede">Si entendés esta sección, el resto es aritmética.</p>
+
+  <p>Hasta ahora venías trabajando con funciones que describen <strong>cómo se reparte la gente</strong>: la frecuencia relativa <span class="m">h<sub>i</sub></span> y la función de distribución acumulada <span class="m">F*(x<sub>i</sub>)</span>.</p>
+
+  <p>Lo que vamos a hacer es construir <strong>dos funciones gemelas</strong> que describen exactamente lo mismo, pero para la plata en lugar de para la gente. Se construyen igual, se leen igual, se acumulan igual. Cambia únicamente qué se está repartiendo.</p>
+
+  <div class="duo">
+    <div class="left">
+      <h4>El mundo de la gente</h4>
+      <p><span class="sym">h<sub>i</sub></span>Qué proporción de la <strong>muestra</strong> tiene el valor x<sub>i</sub>.</p>
+      <p><span class="sym">F*(x<sub>i</sub>)</span>Qué proporción de la muestra tiene un valor <strong>menor o igual</strong> a x<sub>i</sub>. Es h<sub>i</sub> acumulada.</p>
+    </div>
+    <div class="right">
+      <h4>El mundo de la plata</h4>
+      <p><span class="sym">t(x<sub>i</sub>)</span>Qué proporción del <strong>ingreso total</strong> aportan los que tienen el valor x<sub>i</sub>.</p>
+      <p><span class="sym">T(x<sub>i</sub>)</span>Qué proporción del ingreso total aportan los que tienen un valor <strong>menor o igual</strong> a x<sub>i</sub>. Es t(x<sub>i</sub>) acumulada.</p>
+    </div>
+  </div>
+  <p class="duo-cap">Misma construcción, dos contenidos. Toda la sección siguiente es esta tabla.</p>
+
+  <p>La única fórmula nueva es la de <span class="m">t(x<sub>i</sub>)</span>, y es simplemente «la parte sobre el total»:</p>
+
+  <p class="eq big">
+    t(x<sub>i</sub>) =
+    <span class="frac">
+      <span class="num">x<sub>i</sub> n<sub>i</sub></span>
+      <span class="den"><span class="sum"><span class="lim">k</span><span class="sig">∑</span><span class="lim">i=1</span></span> x<sub>i</sub> n<sub>i</sub></span>
+    </span>
+    <span class="eqname">proporción del total que aporta cada valor</span>
+  </p>
+
+  <p>El numerador, <span class="m">x<sub>i</sub> n<sub>i</sub></span>, es cuánta plata juntan entre todos los que ganan <span class="m">x<sub>i</sub></span>. El denominador es toda la plata. El cociente es la porción de torta que les toca.</p>
+
+  <div class="box rigor">
+    <span class="tag">Nota de notación</span>
+    <p>Usamos <span class="m">t</span> minúscula para la función sin acumular (gemela de <span class="m">h<sub>i</sub></span>) y <span class="m">T</span> mayúscula para la acumulada (gemela de <span class="m">F*</span>). La minúscula y la mayúscula guardan la misma relación que en el mundo de la gente: la grande es la suma corrida de la chica.</p>
+  </div>
+
+  <div class="check">
+    <span class="tag">Pará y pensá</span>
+    <p class="q">Supongamos una muestra donde, en todas las filas, h<sub>i</sub> y t(x<sub>i</sub>) valen exactamente lo mismo. ¿Qué clase de reparto es ese?</p>
+    <details><summary>Ver la respuesta</summary>
+    <p>Es el <strong>reparto perfectamente equitativo</strong>. Si cada grupo de gente aporta una porción del total idéntica a la porción de gente que representa, entonces todos tienen lo mismo. Las acumuladas también coinciden fila por fila, o sea <span class="m">F* = T</span> en todos lados.</p>
+    <p>Cuando llegues al §&nbsp;9 vas a ver que ese caso da un índice de Gini igual a 0. Ya lo sabés antes de haberlo calculado.</p>
+    </details>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>t y T son a la plata lo que h y F* son a la gente. Misma construcción, distinto contenido.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s4">
+  <p class="eyebrow">§ 4</p>
+  <h2>La tabla, paso a paso</h2>
+  <p class="lede">Mil personas, clasificadas según su ingreso en salarios mínimos nacionales.</p>
+
+  <p>Partimos de una tabla de distribución de frecuencias como las que ya venías armando. Nada nuevo todavía: <span class="m">x<sub>i</sub></span> es el ingreso en SMN, <span class="m">n<sub>i</sub></span> cuántas personas tienen ese ingreso, <span class="m">h<sub>i</sub></span> qué proporción de la muestra son y <span class="m">F*(x<sub>i</sub>)</span> la acumulada.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 1 · Lo que ya sabemos hacer</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th>h<sub>i</sub></th><th>F*(x<sub>i</sub>)</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td>200</td><td>0,20</td><td>0,20</td></tr>
+      <tr><td>10</td><td>150</td><td>0,15</td><td>0,35</td></tr>
+      <tr><td>15</td><td>300</td><td>0,30</td><td>0,65</td></tr>
+      <tr><td>20</td><td>250</td><td>0,25</td><td>0,90</td></tr>
+      <tr><td>25</td><td>100</td><td>0,10</td><td>1,00</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>1000</td><td>1,00</td><td>&nbsp;</td></tr></tfoot>
+  </table>
+  </div>
+
+  <div class="read">
+    <span class="tag">Cómo se lee</span>
+    <ul>
+      <li>El 15&nbsp;% de la muestra gana 10 SMN. <span style="color:var(--ink-3)">(fila 2, columna h<sub>i</sub>)</span></li>
+      <li>El 10&nbsp;% de la muestra gana 25 SMN. <span style="color:var(--ink-3)">(fila 5, columna h<sub>i</sub>)</span></li>
+      <li>El 65&nbsp;% de la muestra gana hasta 15 SMN. <span style="color:var(--ink-3)">(fila 3, columna F*)</span></li>
+      <li>La mediana vale 15 SMN: es el primer valor donde F* alcanza o supera 0,5.</li>
+    </ul>
+  </div>
+
+  <p>Hasta acá sabemos <strong>cómo está distribuida la población</strong>. Lo que todavía no sabemos es cuánta plata hay en juego ni cómo se reparte.</p>
+
+  <h3>Paso 2 · Cuánta plata junta cada grupo</h3>
+
+  <p>Hay 200 personas que ganan 5 SMN: entre todas juntan 5 × 200 = 1000 SMN. Las 250 que ganan 20 SMN juntan 20 × 250 = 5000 SMN. Repetimos el razonamiento fila por fila y sumamos.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 2 · Aparece la columna x<sub>i</sub> n<sub>i</sub></caption>
+    <thead><tr><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th>h<sub>i</sub></th><th>F*(x<sub>i</sub>)</th><th class="newcol">x<sub>i</sub> n<sub>i</sub></th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td>200</td><td>0,20</td><td>0,20</td><td class="hl-inc">1000</td></tr>
+      <tr><td>10</td><td>150</td><td>0,15</td><td>0,35</td><td class="hl-inc">1500</td></tr>
+      <tr><td>15</td><td>300</td><td>0,30</td><td>0,65</td><td class="hl-inc">4500</td></tr>
+      <tr><td>20</td><td>250</td><td>0,25</td><td>0,90</td><td class="hl-inc">5000</td></tr>
+      <tr><td>25</td><td>100</td><td>0,10</td><td>1,00</td><td class="hl-inc">2500</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>1000</td><td>1,00</td><td>&nbsp;</td><td>14&nbsp;500</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p>Los 1000 integrantes de la muestra ganan, entre todos, <strong>14&nbsp;500 SMN</strong>. Ese es el total que se reparte. Ese es el número que hace que todo el capítulo tenga sentido —y el que no existiría si estuviéramos midiendo alturas.</p>
+
+  <h3>Paso 3 · De pesos a porcentajes</h3>
+
+  <p>Trabajar con 1000, 1500, 4500 no permite comparar con otra muestra ni con otro país. Pasamos a proporciones dividiendo cada valor por el total:</p>
+
+  <p class="eq">t(5) = <span class="frac"><span class="num">1000</span><span class="den">14&nbsp;500</span></span> = 0,0690</p>
+
+  <p>Y luego acumulamos, exactamente igual que acumulábamos <span class="m">h<sub>i</sub></span> para obtener <span class="m">F*</span>:</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 3 · La tabla completa</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th>h<sub>i</sub></th><th>F*(x<sub>i</sub>)</th><th>x<sub>i</sub> n<sub>i</sub></th><th class="newcol">t(x<sub>i</sub>)</th><th>T(x<sub>i</sub>)</th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td>200</td><td class="hl-pop">0,20</td><td class="hl-pop">0,20</td><td>1000</td><td class="hl-inc">0,0690</td><td class="hl-inc">0,0690</td></tr>
+      <tr><td>10</td><td>150</td><td class="hl-pop">0,15</td><td class="hl-pop">0,35</td><td>1500</td><td class="hl-inc">0,1034</td><td class="hl-inc">0,1724</td></tr>
+      <tr><td>15</td><td>300</td><td class="hl-pop">0,30</td><td class="hl-pop">0,65</td><td>4500</td><td class="hl-inc">0,3103</td><td class="hl-inc">0,4828</td></tr>
+      <tr><td>20</td><td>250</td><td class="hl-pop">0,25</td><td class="hl-pop">0,90</td><td>5000</td><td class="hl-inc">0,3448</td><td class="hl-inc">0,8276</td></tr>
+      <tr><td>25</td><td>100</td><td class="hl-pop">0,10</td><td class="hl-pop">1,00</td><td>2500</td><td class="hl-inc">0,1724</td><td class="hl-inc">1,0000</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>1000</td><td>1,00</td><td>&nbsp;</td><td>14&nbsp;500</td><td>1,0000</td><td>&nbsp;</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p>En verde, el mundo de la gente. En dorado, el mundo de la plata. <strong>Comparar esas dos zonas fila por fila es, literalmente, medir la concentración.</strong></p>
+
+  <div class="read">
+    <span class="tag">Cómo se lee la tabla completa</span>
+    <ul>
+      <li>El 20&nbsp;% de la población —los que ganan 5 SMN— aporta solo el 6,9&nbsp;% del ingreso total.</li>
+      <li>El 30&nbsp;% de la población aporta el 31,03&nbsp;% del ingreso total. Acá gente y plata casi coinciden.</li>
+      <li>El 10&nbsp;% de la población aporta el 17,24&nbsp;% del ingreso total. Acá la plata le gana a la gente.</li>
+      <li>El 65&nbsp;% de las personas aporta el 48,28&nbsp;% del ingreso total.</li>
+      <li>El 90&nbsp;% de las personas aporta el 82,76&nbsp;% del ingreso total.</li>
+    </ul>
+  </div>
+
+  <p>También se pueden leer <em>tramos</em>, restando. Si hacemos <span class="m">F*(20) − F*(5) = 0,90 − 0,20 = 0,70</span> y <span class="m">T(20) − T(5) = 0,8276 − 0,0690 = 0,7586</span>, la conclusión es que <strong>el 70&nbsp;% de las personas aporta el 75,86&nbsp;% del ingreso total</strong>.</p>
+
+  <div class="box warn">
+    <span class="tag">El error de lectura más frecuente</span>
+    <p><span class="m">t(x<sub>i</sub>)</span> <strong>no</strong> es «cuánto gana cada persona de ese grupo». Es cuánto aporta <em>el grupo entero</em> al total. Un grupo puede aportar mucho porque es muy numeroso, porque cada integrante gana mucho, o por las dos cosas a la vez.</p>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Comparar la zona verde con la dorada, fila por fila, ya es medir concentración. Lo que viene después solo lo resume.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s5">
+  <p class="eyebrow">§ 5</p>
+  <h2>Mediana y mediala: el primer diagnóstico</h2>
+  <p class="lede">Dos números que deberían coincidir. Cuando no coinciden, hay concentración.</p>
+
+  <p>Como <span class="m">T(x<sub>i</sub>)</span> se construye igual que <span class="m">F*(x<sub>i</sub>)</span>, podemos definirle un análogo de la mediana.</p>
+
+  <div class="box">
+    <span class="tag">Definición</span>
+    <p>La <strong>mediala</strong> es el mínimo valor de la variable para el cual <span class="m">T(x<sub>i</sub>) ≥ 0,5</span>.</p>
+    <p>Divide el <em>ingreso total</em> en dos mitades: los que están por debajo aportan el 50&nbsp;% y los que están por encima aportan el otro 50&nbsp;%.</p>
+  </div>
+
+  <p>En nuestro ejemplo, <span class="m">T</span> pasa de 0,4828 a 0,8276 al llegar a <span class="m">x<sub>i</sub> = 20</span>. Entonces <strong>la mediala vale 20 SMN</strong>: el 50&nbsp;% del ingreso total lo aportan las personas que ganan hasta 20 SMN. Dicho al revés y quizá más elocuente: <strong>el otro 50&nbsp;% del ingreso lo aportan los que ganan 20 SMN o más</strong>.</p>
+
+  <p>Y la mediana, que ya calculamos, <strong>vale 15 SMN</strong>: el 50&nbsp;% de las personas gana hasta 15 SMN.</p>
+
+  <figure>
+    <svg viewBox="0 0 380 308" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Mediana y mediala en el ejemplo</title>
+      <desc>Dos curvas acumuladas contra el ingreso. La de población cruza el nivel 0,5 en 15 SMN; la de ingreso lo cruza recién en 20 SMN.</desc>
+      <line class="grid" x1="60" y1="30" x2="320" y2="30"/>
+      <line class="grid" x1="60" y1="85" x2="320" y2="85"/>
+      <line class="grid" x1="60" y1="140" x2="320" y2="140"/>
+      <line class="grid" x1="60" y1="195" x2="320" y2="195"/>
+      <line class="ax" x1="60" y1="30" x2="60" y2="250"/>
+      <line class="ax" x1="60" y1="250" x2="320" y2="250"/>
+      <line x1="60" y1="140" x2="320" y2="140" stroke="#8a8477" stroke-width="1.1" stroke-dasharray="5 3"/>
+      <text class="tk" x="52" y="253" text-anchor="end">0</text>
+      <text class="tk" x="52" y="143" text-anchor="end">0,5</text>
+      <text class="tk" x="52" y="33" text-anchor="end">1,0</text>
+      <polyline class="lor" points="60,206 125,173 190,107 255,52 320,30"/>
+      <polyline class="lor2" points="60,234.8 125,212.1 190,143.8 255,68.1 320,30"/>
+      <circle class="dot" cx="60" cy="206" r="3"/><circle class="dot" cx="125" cy="173" r="3"/>
+      <circle class="dot" cx="190" cy="107" r="3"/><circle class="dot" cx="255" cy="52" r="3"/>
+      <circle class="dot" cx="320" cy="30" r="3"/>
+      <circle cx="60" cy="234.8" r="3" fill="#8a5a2b"/><circle cx="125" cy="212.1" r="3" fill="#8a5a2b"/>
+      <circle cx="190" cy="143.8" r="3" fill="#8a5a2b"/><circle cx="255" cy="68.1" r="3" fill="#8a5a2b"/>
+      <circle cx="320" cy="30" r="3" fill="#8a5a2b"/>
+      <line class="guide" x1="190" y1="107" x2="190" y2="250"/>
+      <line class="guide" x1="255" y1="68.1" x2="255" y2="250"/>
+      <text class="tk" x="60" y="264" text-anchor="middle">5</text>
+      <text class="tk" x="125" y="264" text-anchor="middle">10</text>
+      <text class="tk" x="190" y="264" text-anchor="middle">15</text>
+      <text class="tk" x="255" y="264" text-anchor="middle">20</text>
+      <text class="tk" x="320" y="264" text-anchor="middle">25</text>
+      <text class="lb" x="190" y="282" text-anchor="middle" fill="#2f5d47" font-weight="700">mediana</text>
+      <text class="lb" x="255" y="282" text-anchor="middle" fill="#8a5a2b" font-weight="700">mediala</text>
+      <text class="lb" x="190" y="296" text-anchor="middle">x<tspan font-size="8" dy="2">i</tspan><tspan dy="-2"> en SMN</tspan></text>
+      <text class="lb" x="330" y="107" fill="#2f5d47" font-weight="700">F*</text>
+      <text class="lb" x="330" y="150" fill="#8a5a2b" font-weight="700">T</text>
+    </svg>
+    <figcaption>La curva verde acumula gente; la punteada acumula plata. La línea horizontal marca la mitad. La de plata tarda más en llegar: eso <em>es</em> la concentración.</figcaption>
+  </figure>
+
+  <div class="box">
+    <span class="tag">El razonamiento clave</span>
+    <p>Que el 50&nbsp;% de la población aporte el 50&nbsp;% del ingreso <strong>sucedería únicamente si el ingreso estuviera equitativamente distribuido</strong>. En ese caso mediana y mediala coincidirían.</p>
+    <p>Acá no coinciden: la mediala (20) está por encima de la mediana (15). El 50&nbsp;% más pobre de las personas <em>no llega</em> a aportar la mitad del ingreso. Hay un grupo que acapara la mayor parte del total. <strong>Cuando se presenta esta situación se dice que existe concentración del ingreso.</strong></p>
+  </div>
+
+  <p>Esto ya es un diagnóstico: sabemos que hay concentración y en qué dirección. Lo que todavía no tenemos es <em>cuánta</em>. Para eso hace falta mirar el reparto completo, no un solo punto de corte.</p>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Mediana y mediala coinciden únicamente si el reparto es parejo. Cuando se separan, hay concentración.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s6">
+  <p class="eyebrow">§ 6</p>
+  <h2>La Curva de Lorenz</h2>
+  <p class="lede">Todo el reparto, en un solo dibujo.</p>
+
+  <p>La idea es de Max&nbsp;O.&nbsp;Lorenz, economista estadounidense, en 1905, y consiste en algo tan simple que casi decepciona: <strong>graficar <span class="m">T(x<sub>i</sub>)</span> en función de <span class="m">F*(x<sub>i</sub>)</span></strong>. Plata acumulada contra gente acumulada.</p>
+
+  <p>Cada punto de la curva es una frase completa. La curva entera es el conjunto de todas esas frases:</p>
+
+  <div class="tw">
+  <table>
+    <caption>De dónde sale cada punto del gráfico</caption>
+    <thead><tr><th class="mid">Punto</th><th class="izq">Se lee</th></tr></thead>
+    <tbody>
+      <tr><td class="mid">(0,00 ; 0,0000)</td><td class="izq">ninguna persona aporta nada; toda curva arranca en el origen</td></tr>
+      <tr><td class="mid">(0,20 ; 0,0690)</td><td class="izq">el 20&nbsp;% más pobre aporta el 6,90&nbsp;% del ingreso</td></tr>
+      <tr><td class="mid">(0,35 ; 0,1724)</td><td class="izq">el 35&nbsp;% más pobre aporta el 17,24&nbsp;%</td></tr>
+      <tr><td class="mid">(0,65 ; 0,4828)</td><td class="izq">el 65&nbsp;% más pobre aporta el 48,28&nbsp;%</td></tr>
+      <tr><td class="mid">(0,90 ; 0,8276)</td><td class="izq">el 90&nbsp;% más pobre aporta el 82,76&nbsp;%</td></tr>
+      <tr><td class="mid">(1,00 ; 1,0000)</td><td class="izq">toda la gente aporta todo el ingreso; toda curva termina en la esquina</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Las coordenadas salen tal cual de las dos columnas acumuladas de la tabla del §&nbsp;4: <span class="m">F*</span> en el eje horizontal, <span class="m">T</span> en el vertical. No hay ningún cálculo nuevo, solo un cambio de soporte: de tabla a dibujo.</p>
+
+  <figure>
+    <svg viewBox="0 0 360 344" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Curva de Lorenz del ejemplo</title>
+      <desc>Cuadrado unitario con la bisectriz y, por debajo de ella, la curva de Lorenz de la muestra de mil personas.</desc>
+      <text class="lb" x="52" y="22">T(x<tspan font-size="8" dy="2">i</tspan>)</text>
+      <line class="grid" x1="106" y1="34" x2="106" y2="304"/>
+      <line class="grid" x1="160" y1="34" x2="160" y2="304"/>
+      <line class="grid" x1="214" y1="34" x2="214" y2="304"/>
+      <line class="grid" x1="268" y1="34" x2="268" y2="304"/>
+      <line class="grid" x1="52" y1="250" x2="322" y2="250"/>
+      <line class="grid" x1="52" y1="196" x2="322" y2="196"/>
+      <line class="grid" x1="52" y1="142" x2="322" y2="142"/>
+      <line class="grid" x1="52" y1="88" x2="322" y2="88"/>
+      <line class="ax" x1="52" y1="34" x2="52" y2="304"/>
+      <line class="ax" x1="52" y1="304" x2="322" y2="304"/>
+      <line class="diag" x1="52" y1="304" x2="322" y2="34"/>
+      <polyline class="lor" points="52,304 106,285.4 146.5,257.5 227.5,173.7 295,80.6 322,34"/>
+      <circle class="dot" cx="106" cy="285.4" r="3.2"/>
+      <circle class="dot" cx="146.5" cy="257.5" r="3.2"/>
+      <circle class="dot" cx="227.5" cy="173.7" r="3.2"/>
+      <circle class="dot" cx="295" cy="80.6" r="3.2"/>
+      <line class="guide" x1="227.5" y1="304" x2="227.5" y2="173.7"/>
+      <line class="guide" x1="52" y1="173.7" x2="227.5" y2="173.7"/>
+      <text class="tk" x="46" y="307" text-anchor="end">0</text>
+      <text class="tk" x="46" y="253" text-anchor="end">0,2</text>
+      <text class="tk" x="46" y="199" text-anchor="end">0,4</text>
+      <text class="tk" x="46" y="145" text-anchor="end">0,6</text>
+      <text class="tk" x="46" y="91" text-anchor="end">0,8</text>
+      <text class="tk" x="46" y="37" text-anchor="end">1,0</text>
+      <text class="tk" x="52" y="318" text-anchor="middle">0</text>
+      <text class="tk" x="106" y="318" text-anchor="middle">0,2</text>
+      <text class="tk" x="160" y="318" text-anchor="middle">0,4</text>
+      <text class="tk" x="214" y="318" text-anchor="middle">0,6</text>
+      <text class="tk" x="268" y="318" text-anchor="middle">0,8</text>
+      <text class="tk" x="322" y="318" text-anchor="middle">1,0</text>
+      <text class="lb" x="187" y="338" text-anchor="middle">F*(x<tspan font-size="8" dy="2">i</tspan>)</text>
+      <text class="lb" x="252" y="66" fill="#a8801f" font-weight="700">bisectriz</text>
+      <text class="lb" x="238" y="252" fill="#2f5d47" font-weight="700">Lorenz</text>
+    </svg>
+    <figcaption>Las líneas punteadas marcan el punto (0,65&nbsp;;&nbsp;0,4828): el 65&nbsp;% de las personas aporta el 48,28&nbsp;% del ingreso.</figcaption>
+  </figure>
+
+  <h3>Tres propiedades que siempre se cumplen</h3>
+
+  <ol class="steps">
+    <li><strong>Nunca baja.</strong> Al agregar más gente solo podemos sumar ingreso, nunca restarlo. Puede quedar <em>plana</em> en un tramo —si el grupo que agregamos aporta cero—, pero jamás desciende. En el §&nbsp;13 vas a ver un caso donde eso pasa.</li>
+    <li><strong>Su pendiente nunca disminuye.</strong> Como los valores están ordenados de menor a mayor, los primeros grupos aportan poco y los últimos aportan mucho: la acumulación arranca lenta y se acelera. Por eso la curva «se hunde» y después sube fuerte. Solo se mantiene constante —recta— si todos tienen exactamente lo mismo.</li>
+    <li><strong>Nunca cruza la bisectriz.</strong> La recta que va del origen a la esquina opuesta —la que divide el cuadrante en dos partes iguales— nunca queda por debajo de la curva. Puede llegar a coincidir con ella, y eso pasa exactamente cuando el reparto es perfecto. En este contexto se le llama <strong>segmento de perfecta igualdad</strong>.</li>
+  </ol>
+
+  <div class="box">
+    <span class="tag">Por qué la bisectriz es la referencia</span>
+    <p>Si el ingreso estuviera repartido equitativamente, el 20&nbsp;% de la gente aportaría el 20&nbsp;% del ingreso, el 50&nbsp;% aportaría el 50&nbsp;%, y así siempre. Los dos porcentajes serían idénticos: eso <em>es</em> la recta que pasa por el origen a 45°.</p>
+    <p>La bisectriz no es un dato de ninguna muestra real. Es <strong>la regla del metro</strong>: el patrón contra el cual comparamos.</p>
+  </div>
+
+  <div class="box rigor">
+    <span class="tag">Nota de vocabulario</span>
+    <p>Muchos textos —incluidas notas de curso muy difundidas— describen esta forma como <em>cóncava</em>. En la convención más extendida hoy en día, una curva con pendiente creciente como esta se llama <em>convexa</em> (o «cóncava hacia arriba»). Es exactamente la misma forma; solo cambia la palabra. Usá la que use tu curso, pero no te sorprendas si en otro texto aparece la otra.</p>
+  </div>
+
+  <p>La distancia entre la bisectriz y la curva es, visualmente, la desigualdad. <strong>Panza grande, mucha concentración. Curva pegada a la bisectriz, reparto parejo.</strong> Falta solo convertir esa panza en un número.</p>
+
+  <div class="check">
+    <span class="tag">Pará y pensá</span>
+    <p class="q">Una curva de Lorenz pasa exactamente por el punto (0,50 ; 0,50). ¿Alcanza ese dato para afirmar que el reparto es perfectamente equitativo?</p>
+    <details><summary>Ver la respuesta</summary>
+    <p><strong>Sí, alcanza</strong> —y la respuesta intuitiva suele ser la contraria, así que vale la pena entender por qué.</p>
+    <p>Si la mitad más pobre tiene el 50&nbsp;%, la mitad más rica también tiene el 50&nbsp;%. O sea que las dos mitades tienen el mismo promedio. Pero recordá que la fila está <em>ordenada</em>: cada persona de la mitad de arriba tiene por lo menos tanto como cualquiera de la mitad de abajo. La única forma de que dos grupos así tengan el mismo promedio es que <strong>todos tengan exactamente lo mismo</strong>.</p>
+    <p>Dicho en términos de la curva: si toca la bisectriz en cualquier punto intermedio, su forma la obliga a coincidir con ella en todo el recorrido.</p>
+    </details>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Cada punto de la curva es una frase: tanto por ciento de la gente aporta tanto por ciento del total.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s7">
+  <p class="eyebrow">§ 7</p>
+  <h2>Leer la curva por partes: quintiles y deciles</h2>
+  <p class="lede">Cómo se lee la distribución en los informes reales, que casi nunca muestran la curva entera.</p>
+
+  <p>La Curva de Lorenz tiene infinitos puntos, y ninguna oficina de estadística publica infinitos números. Lo que se hace en la práctica es <strong>elegir unos pocos cortes y mirar solo esos</strong>.</p>
+
+  <div class="box">
+    <span class="tag">Las dos palabras que vas a leer en todos lados</span>
+    <p><strong>Quintil.</strong> Se ordena a toda la población de menor a mayor y se la parte en <strong>cinco grupos del mismo tamaño</strong>. Cada uno es un 20&nbsp;% de la gente. El quintil 1 es el 20&nbsp;% más pobre; el quintil 5, el 20&nbsp;% más rico.</p>
+    <p><strong>Decil.</strong> Lo mismo pero en <strong>diez grupos</strong> del 10&nbsp;% cada uno. El decil 1 es el 10&nbsp;% más pobre; el decil 10, el 10&nbsp;% más rico.</p>
+  </div>
+
+  <p>Ojo con algo que confunde al principio: <strong>los grupos son iguales en cantidad de gente, no en cantidad de plata</strong>. Todos los quintiles tienen exactamente el mismo número de personas. Lo que cambia —y lo que nos interesa— es cuánto del total se lleva cada uno.</p>
+
+  <h3>Hagámoslo con nuestros datos</h3>
+
+  <p>Volvamos a las 1000 personas del §&nbsp;4. Un quintil son <strong>200 personas</strong>. Vamos armando los grupos de a 200, siempre desde abajo:</p>
+
+  <ul class="plain">
+    <li><strong>Quintil 1</strong> — las 200 personas que ganan 5 SMN. Juntan 5 × 200 = <strong>1000 SMN</strong>.</li>
+    <li><strong>Quintil 2</strong> — acá se corta un grupo por la mitad. Entran las 150 que ganan 10 SMN (1500) y hay que completar con 50 de las que ganan 15 SMN (750). Total <strong>2250 SMN</strong>.</li>
+    <li><strong>Quintil 3</strong> — 200 personas de las que ganan 15 SMN. Total <strong>3000 SMN</strong>.</li>
+    <li><strong>Quintil 4</strong> — las 50 que quedaban en 15 SMN (750) más 150 de las que ganan 20 SMN (3000). Total <strong>3750 SMN</strong>.</li>
+    <li><strong>Quintil 5</strong> — las 100 que quedaban en 20 SMN (2000) más las 100 que ganan 25 SMN (2500). Total <strong>4500 SMN</strong>.</li>
+  </ul>
+
+  <p>Y las cinco partes suman 14&nbsp;500, que es el total de siempre. Si no te da, hay un error en algún corte.</p>
+
+  <div class="tw">
+  <table>
+    <caption>El ingreso repartido por quintiles</caption>
+    <thead><tr><th>Quintil</th><th>Personas</th><th>SMN que junta</th><th>% del total</th><th>% acumulado</th></tr></thead>
+    <tbody>
+      <tr><td>Q1 · el 20&nbsp;% más pobre</td><td>200</td><td>1000</td><td class="hl-inc">6,90</td><td>6,90</td></tr>
+      <tr><td>Q2</td><td>200</td><td>2250</td><td class="hl-inc">15,52</td><td>22,41</td></tr>
+      <tr><td>Q3</td><td>200</td><td>3000</td><td class="hl-inc">20,69</td><td>43,10</td></tr>
+      <tr><td>Q4</td><td>200</td><td>3750</td><td class="hl-inc">25,86</td><td>68,97</td></tr>
+      <tr><td>Q5 · el 20&nbsp;% más rico</td><td>200</td><td>4500</td><td class="hl-inc">31,03</td><td>100,00</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td>1000</td><td>14&nbsp;500</td><td>100,00</td><td>&nbsp;</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p>Ahora mirá la columna del porcentaje al lado de la referencia obvia: <strong>si el reparto fuera perfecto, cada quintil se llevaría el 20&nbsp;%</strong>. Es la misma idea de la bisectriz, contada con cinco números en lugar de con una recta.</p>
+
+  <figure>
+    <svg viewBox="0 0 400 268" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Porcentaje del ingreso que se lleva cada quintil</title>
+      <desc>Cinco barras crecientes: 6,90; 15,52; 20,69; 25,86 y 31,03 por ciento. Una línea horizontal marca el 20 por ciento, que es lo que le tocaría a cada quintil si el reparto fuera parejo.</desc>
+      <line class="grid" x1="56" y1="166" x2="376" y2="166"/>
+      <line class="grid" x1="56" y1="46" x2="376" y2="46"/>
+      <rect x="72" y="184.6" width="44" height="41.4" fill="#e4ede7" stroke="#2f5d47" stroke-width="1"/>
+      <rect x="134" y="132.9" width="44" height="93.1" fill="#e4ede7" stroke="#2f5d47" stroke-width="1"/>
+      <rect x="196" y="101.9" width="44" height="124.1" fill="#e4ede7" stroke="#2f5d47" stroke-width="1"/>
+      <rect x="258" y="70.8" width="44" height="155.2" fill="#f4e9cd" stroke="#a8801f" stroke-width="1"/>
+      <rect x="320" y="39.8" width="44" height="186.2" fill="#f4e9cd" stroke="#a8801f" stroke-width="1"/>
+      <line x1="56" y1="106" x2="376" y2="106" stroke="#a8801f" stroke-width="1.4" stroke-dasharray="6 3"/>
+      <text class="lb" x="62" y="100" text-anchor="start" fill="#6f5312" font-weight="700">reparto parejo = 20 %</text>
+      <line class="ax" x1="56" y1="30" x2="56" y2="226"/>
+      <line class="ax" x1="56" y1="226" x2="376" y2="226"/>
+      <text class="tk" x="50" y="229" text-anchor="end">0</text>
+      <text class="tk" x="50" y="169" text-anchor="end">10</text>
+      <text class="tk" x="50" y="109" text-anchor="end">20</text>
+      <text class="tk" x="50" y="49" text-anchor="end">30</text>
+      <text class="lbb" x="94" y="178.6" text-anchor="middle">6,9</text>
+      <text class="lbb" x="156" y="126.9" text-anchor="middle">15,52</text>
+      <text class="lbb" x="218" y="95.9" text-anchor="middle">20,69</text>
+      <text class="lbb" x="280" y="64.8" text-anchor="middle">25,86</text>
+      <text class="lbb" x="342" y="33.8" text-anchor="middle">31,03</text>
+      <text class="tk" x="94" y="242" text-anchor="middle">Q1</text>
+      <text class="tk" x="156" y="242" text-anchor="middle">Q2</text>
+      <text class="tk" x="218" y="242" text-anchor="middle">Q3</text>
+      <text class="tk" x="280" y="242" text-anchor="middle">Q4</text>
+      <text class="tk" x="342" y="242" text-anchor="middle">Q5</text>
+      <text class="lb" x="216" y="262" text-anchor="middle">porcentaje del ingreso total que se lleva cada quintil</text>
+    </svg>
+    <figcaption>Los dos quintiles de abajo quedan por debajo de la línea, el del medio queda prácticamente sobre ella y los dos de arriba la superan. Esa diferencia entre las barras y la línea es la desigualdad, contada de otra manera.</figcaption>
+  </figure>
+
+  <h3>El detalle que vale oro: son los mismos números de la curva</h3>
+
+  <p>Fijate en la última columna de la tabla —el porcentaje acumulado— y compará con la Curva de Lorenz:</p>
+
+  <div class="read">
+    <span class="tag">La misma información, dos formatos</span>
+    <ul>
+      <li>Acumulado al llegar al 20&nbsp;% de la gente: <strong>6,90&nbsp;%</strong>. Es exactamente el punto (0,20&nbsp;;&nbsp;0,0690) de la curva.</li>
+      <li>Acumulado al 40&nbsp;%: <strong>22,41&nbsp;%</strong>. Es el punto (0,40&nbsp;;&nbsp;0,2241).</li>
+      <li>Acumulado al 60&nbsp;%: <strong>43,10&nbsp;%</strong>. Al 80&nbsp;%: <strong>68,97&nbsp;%</strong>. Al 100&nbsp;%: <strong>100&nbsp;%</strong>.</li>
+    </ul>
+  </div>
+
+  <p><strong>Los quintiles no son otra herramienta: son cinco puntos de la Curva de Lorenz</strong>, elegidos a intervalos parejos. Y los deciles son diez puntos de la misma curva. Cuando un informe publica «la distribución por quintiles», está publicando la curva —solo que en forma de tabla, porque una tabla entra en un boletín y una curva no siempre.</p>
+
+  <h3>El ratio: una medida que se calcula en diez segundos</h3>
+
+  <p>Con los quintiles a mano sale sola una comparación muy usada: <strong>dividir lo que se lleva el grupo de arriba entre lo que se lleva el de abajo</strong>.</p>
+
+  <p class="eq">ratio 20/20 = <span class="frac"><span class="num">4500</span><span class="den">1000</span></span> = 4,5</p>
+
+  <p>Se lee: <strong>el quintil más rico se lleva 4,5 veces lo que se lleva el quintil más pobre</strong>. Con deciles se hace igual, y se llama <em>ratio 10/10</em>: como los grupos son más chicos, agarra mejor los extremos y siempre da un número más grande.</p>
+
+  <div class="box">
+    <span class="tag">Por qué conviene mirar las dos cosas</span>
+    <p>El <strong>índice de Gini</strong> mira toda la distribución y la resume en un número. Es bueno para ordenar y comparar, pero no dice dónde está el problema.</p>
+    <p>El <strong>ratio</strong> mira solo las dos puntas y las ignora al medio. Es tosco, pero contesta justo la pregunta que el Gini no contesta: <em>cuánto más se lleva el que más tiene</em>.</p>
+    <p>Por eso los informes de distribución del ingreso publican casi siempre los dos, más la tabla de quintiles o deciles. No es redundancia: cada uno tapa el agujero del otro.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Un caso donde el ratio directamente no se puede calcular</span>
+    <p>Si el grupo de abajo se lleva <strong>cero</strong>, el ratio es una división entre cero: no existe. Y no es un caso raro —pasa apenas hay gente sin ingreso, sin tierra o sin horas trabajadas.</p>
+    <p>El índice de Gini, en cambio, se calcula igual. Es una de las razones por las que sigue usándose pese a todos sus límites.</p>
+  </div>
+
+  <div class="check">
+    <span class="tag">Pará y pensá</span>
+    <p class="q">En un país, el quintil 1 se lleva el 4&nbsp;% del ingreso y el quintil 5 se lleva el 48&nbsp;%. ¿Cuánto vale el ratio 20/20? Y sin calcular nada más: ¿qué se llevan, entre todos, los tres quintiles del medio?</p>
+    <details><summary>Ver la respuesta</summary>
+    <p>El ratio es <strong>48 ⁄ 4 = 12</strong>: el quintil más rico se lleva doce veces lo que el más pobre.</p>
+    <p>Y los tres del medio se llevan <strong>100 − 4 − 48 = 48&nbsp;%</strong>. Ese dato es elocuente: <em>el 60&nbsp;% del medio se lleva lo mismo que el 20&nbsp;% de arriba</em>. Salió de una resta, sin fórmulas.</p>
+    </details>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Los quintiles son la Curva de Lorenz contada en cinco números, y por eso son la forma en que la distribución se publica en el mundo real.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s8">
+  <p class="eyebrow">§ 8</p>
+  <h2>Tres situaciones para calibrar el ojo</h2>
+  <p class="lede">Antes de medir, conviene saber cómo se ven los extremos.</p>
+
+  <div class="figrow">
+    <figure>
+      <svg viewBox="0 0 240 230" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Situación 1: reparto equitativo</title>
+        <desc>La curva de Lorenz coincide exactamente con la bisectriz.</desc>
+        <line class="ax" x1="36" y1="26" x2="36" y2="206"/>
+        <line class="ax" x1="36" y1="206" x2="216" y2="206"/>
+        <path class="areaB" d="M36,206 L216,26 L216,206 Z"/>
+        <line class="diag" x1="36" y1="206" x2="216" y2="26"/>
+        <line class="lor" x1="36" y1="206" x2="216" y2="26" stroke-dasharray="7 4"/>
+        <text class="tk" x="30" y="209" text-anchor="end">0</text>
+        <text class="tk" x="30" y="29" text-anchor="end">1</text>
+        <text class="tk" x="216" y="220" text-anchor="middle">1</text>
+        <text class="lbb" x="140" y="170" text-anchor="middle">área = 0,5</text>
+      </svg>
+      <figcaption><strong>Situación 1.</strong> El ingreso está equitativamente distribuido: la curva <em>es</em> la bisectriz. El área bajo ella es 0,5, la mitad de un cuadrado de lado 1.</figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 240 230" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Situación 2: concentración máxima</title>
+        <desc>La curva corre por el eje horizontal y sube en vertical al final.</desc>
+        <line class="ax" x1="36" y1="26" x2="36" y2="206"/>
+        <line class="ax" x1="36" y1="206" x2="216" y2="206"/>
+        <line class="diag" x1="36" y1="206" x2="216" y2="26"/>
+        <polyline class="lor" points="36,206 216,206 216,26"/>
+        <text class="tk" x="30" y="209" text-anchor="end">0</text>
+        <text class="tk" x="30" y="29" text-anchor="end">1</text>
+        <text class="tk" x="216" y="220" text-anchor="middle">1</text>
+        <text class="lbb" x="120" y="120" text-anchor="middle">área = 0</text>
+      </svg>
+      <figcaption><strong>Situación 2.</strong> Un solo individuo aporta el 100&nbsp;% del ingreso; todos los demás tienen 0. El área bajo la curva es 0.</figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 240 230" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Situación 3: el caso real</title>
+        <desc>La curva queda entre la bisectriz y las esquinas del cuadrado.</desc>
+        <line class="ax" x1="36" y1="26" x2="36" y2="206"/>
+        <line class="ax" x1="36" y1="206" x2="216" y2="206"/>
+        <path class="areaB" d="M36,206 L72,193.6 L99,175 L153,119.1 L198,57 L216,26 L216,206 Z"/>
+        <line class="diag" x1="36" y1="206" x2="216" y2="26"/>
+        <polyline class="lor" points="36,206 72,193.6 99,175 153,119.1 198,57 216,26"/>
+        <text class="tk" x="30" y="209" text-anchor="end">0</text>
+        <text class="tk" x="30" y="29" text-anchor="end">1</text>
+        <text class="tk" x="216" y="220" text-anchor="middle">1</text>
+        <text class="lbb" x="163" y="180" text-anchor="middle">0 &lt; área &lt; 0,5</text>
+      </svg>
+      <figcaption><strong>Situación 3.</strong> Un porcentaje de la muestra aporta un porcentaje menor del ingreso. Es nuestro ejemplo, y es el caso de cualquier sociedad real.</figcaption>
+    </figure>
+  </div>
+
+  <div class="box">
+    <span class="tag">La intuición que hay que quedarse</span>
+    <p><strong>Cuanto más equitativa es la distribución, mayor es el área bajo la Curva de Lorenz.</strong> Va de 0 (concentración total) a 0,5 (reparto perfecto). Toda la construcción del índice de Gini sale de esta única observación.</p>
+  </div>
+
+  <div class="box rigor">
+    <span class="tag">Precisión sobre la Situación 2</span>
+    <p>El área exactamente igual a 0 se alcanza como caso límite. Con una muestra finita de <span class="m">n</span> integrantes, si uno solo se queda con todo, el área bajo la curva vale <span class="m">1/(2n)</span>. Para nuestras 1000 personas eso da 0,0005: despreciable a efectos prácticos, pero conviene saber que el 0 exacto es una idealización.</p>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Cuanto más equitativo el reparto, mayor el área bajo la curva. Va de 0 a 0,5, y nunca se sale de ahí.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s9">
+  <p class="eyebrow">§ 9</p>
+  <h2>Índice sintético de Gini</h2>
+  <p class="lede">Del dibujo a un número entre 0 y 1.</p>
+
+  <p>Corrado Gini, estadístico italiano, ideó en 1912 un índice apoyado justamente en esa relación entre área y concentración. Su decisión fue medir <strong>el área que queda entre la bisectriz y la Curva de Lorenz</strong>. A esa área la llamamos <span class="m">A</span>.</p>
+
+  <figure>
+    <svg viewBox="0 0 360 344" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>El área A entre la bisectriz y la curva</title>
+      <desc>La región comprendida entre el segmento de perfecta igualdad y la curva de Lorenz aparece sombreada.</desc>
+      <text class="lb" x="52" y="22">T(x<tspan font-size="8" dy="2">i</tspan>)</text>
+      <path class="areaA" d="M52,304 L322,34 L295,80.6 L227.5,173.7 L146.5,257.5 L106,285.4 Z"/>
+      <line class="ax" x1="52" y1="34" x2="52" y2="304"/>
+      <line class="ax" x1="52" y1="304" x2="322" y2="304"/>
+      <line class="diag" x1="52" y1="304" x2="322" y2="34"/>
+      <polyline class="lor" points="52,304 106,285.4 146.5,257.5 227.5,173.7 295,80.6 322,34"/>
+      <text class="lbb" x="205" y="196" font-size="15">A</text>
+      <text class="lb" x="248" y="272" fill="#2f5d47">área bajo la curva</text>
+      <text class="tk" x="46" y="307" text-anchor="end">0</text>
+      <text class="tk" x="46" y="37" text-anchor="end">1</text>
+      <text class="tk" x="322" y="318" text-anchor="middle">1</text>
+      <text class="lb" x="187" y="338" text-anchor="middle">F*(x<tspan font-size="8" dy="2">i</tspan>)</text>
+    </svg>
+    <figcaption>Cuanto más «gorda» es la región A, mayor la concentración. Si A vale 0, la curva está pegada a la bisectriz y el reparto es perfecto.</figcaption>
+  </figure>
+
+  <h3>El truco de cálculo</h3>
+
+  <p>Calcular <span class="m">A</span> directamente es incómodo. Es mucho más directo <strong>calcular el área bajo la curva y restársela a 0,5</strong>, porque ya sabemos que el triángulo completo bajo la bisectriz mide exactamente 0,5.</p>
+
+  <p>¿Y cómo calculamos el área bajo la curva, si es una poligonal? Partiéndola en trapecios, uno por cada tramo entre dos valores consecutivos de la variable.</p>
+
+  <div class="figrow">
+    <figure>
+      <svg viewBox="0 0 260 176" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Área de un trapecio</title>
+        <desc>Trapecio con base mayor B abajo, base menor b arriba y altura a a la izquierda.</desc>
+        <path d="M46,136 L206,136 L166,50 L46,50 Z" fill="#e4ede7" stroke="#2f5d47" stroke-width="1.4"/>
+        <text class="lbb" x="106" y="42" text-anchor="middle">b</text>
+        <text class="lbb" x="126" y="154" text-anchor="middle">B</text>
+        <text class="lbb" x="38" y="97" text-anchor="end">a</text>
+      </svg>
+      <figcaption>Área = (B + b) × a ⁄ 2</figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 340 262" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Un trapecio bajo la Curva de Lorenz</title>
+        <desc>Se destaca el trapecio comprendido entre dos valores consecutivos de la función de distribución.</desc>
+        <path d="M161.2,189.6 L210.8,155.4 L210.8,220 L161.2,220 Z" fill="#e4ede7" stroke="#2f5d47" stroke-width="1.2"/>
+        <line class="ax" x1="62" y1="26" x2="62" y2="220"/>
+        <line class="ax" x1="62" y1="220" x2="310" y2="220"/>
+        <polyline class="lor" points="62,220 111.6,210.5 161.2,189.6 210.8,155.4 260.4,102.2 310,30"/>
+        <line class="guide" x1="62" y1="189.6" x2="161.2" y2="189.6"/>
+        <line class="guide" x1="62" y1="155.4" x2="210.8" y2="155.4"/>
+        <circle class="dot" cx="161.2" cy="189.6" r="3"/>
+        <circle class="dot" cx="210.8" cy="155.4" r="3"/>
+        <text class="lb" x="56" y="193" text-anchor="end">T(x<tspan font-size="8" dy="2">i−1</tspan>)</text>
+        <text class="lb" x="56" y="159" text-anchor="end">T(x<tspan font-size="8" dy="2">i</tspan>)</text>
+        <text class="lb" x="158" y="238" text-anchor="end">F*(x<tspan font-size="8" dy="2">i−1</tspan>)</text>
+        <text class="lb" x="214" y="238" text-anchor="start">F*(x<tspan font-size="8" dy="2">i</tspan>)</text>
+        <text class="lbb" x="186" y="212" text-anchor="middle">h<tspan font-size="8" dy="2">i</tspan></text>
+      </svg>
+      <figcaption>La base menor es T(x<sub>i−1</sub>), la mayor es T(x<sub>i</sub>) y la altura es h<sub>i</sub>.</figcaption>
+    </figure>
+  </div>
+
+  <p>Identificando cada pieza: <span class="m">B = T(x<sub>i</sub>)</span>, <span class="m">b = T(x<sub>i−1</sub>)</span> y <span class="m">a = F*(x<sub>i</sub>) − F*(x<sub>i−1</sub>) = h<sub>i</sub></span>. El área de ese trapecio es entonces</p>
+
+  <p class="eq big">
+    <span class="frac">
+      <span class="num">( T(x<sub>i</sub>) + T(x<sub>i−1</sub>) ) × h<sub>i</sub></span>
+      <span class="den">2</span>
+    </span>
+  </p>
+
+  <p>y sumando todos los tramos obtenemos el área bajo la Curva de Lorenz:</p>
+
+  <p class="eq big">
+    <span class="frac">
+      <span class="num"><span class="sum"><span class="lim">k</span><span class="sig">∑</span><span class="lim">i=1</span></span> ( T(x<sub>i</sub>) + T(x<sub>i−1</sub>) ) × h<sub>i</sub></span>
+      <span class="den">2</span>
+    </span>
+    <span class="eqname">área bajo la curva</span>
+  </p>
+
+  <p>Restándosela a 0,5 llegamos al área que nos interesa, y multiplicando todo por 2 desaparecen las fracciones:</p>
+
+  <p class="eq big">
+    A =
+    <span class="frac"><span class="num">1</span><span class="den">2</span></span>
+    −
+    <span class="frac">
+      <span class="num"><span class="sum"><span class="lim">k</span><span class="sig">∑</span><span class="lim">i=1</span></span> ( T(x<sub>i</sub>) + T(x<sub>i−1</sub>) ) × h<sub>i</sub></span>
+      <span class="den">2</span>
+    </span>
+  </p>
+
+  <p class="eq big" style="margin-top:34px">
+    2A = 1 −
+    <span class="sum"><span class="lim">k</span><span class="sig">∑</span><span class="lim">i=1</span></span>
+    ( T(x<sub>i</sub>) + T(x<sub>i−1</sub>) ) × h<sub>i</sub>
+    <span class="eqname">índice sintético de Gini · I<sub>G</sub></span>
+  </p>
+
+  <div class="box">
+    <span class="tag">Interpretación</span>
+    <p><span class="m">0 ≤ I<sub>G</sub> ≤ 1</span>. En la <strong>Situación 1</strong> (reparto equitativo) vale 0. En la <strong>Situación 2</strong> (uno se queda con todo) vale 1.</p>
+    <p>Cuanto más cerca de 0, más pegada está la curva a la bisectriz y más parejo es el reparto. Cuanto más se acerca a 1, mayor la concentración.</p>
+  </div>
+
+  <h3>El cálculo en nuestro ejemplo</h3>
+
+  <p>Solo hacen falta tres columnas: <span class="m">h<sub>i</sub></span>, <span class="m">T(x<sub>i</sub>)</span> y el producto. Recordá que <span class="m">T(x<sub>0</sub>) = 0</span>, así que el primer término usa el 0.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 4 · Los cinco trapecios</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>h<sub>i</sub></th><th>T(x<sub>i</sub>)</th><th>( T(x<sub>i</sub>) + T(x<sub>i−1</sub>) ) × h<sub>i</sub></th></tr></thead>
+    <tbody>
+      <tr><td>5</td><td>0,20</td><td>0,0690</td><td>(0,0690 + 0) × 0,20 = 0,0138</td></tr>
+      <tr><td>10</td><td>0,15</td><td>0,1724</td><td>(0,1724 + 0,0690) × 0,15 = 0,0362</td></tr>
+      <tr><td>15</td><td>0,30</td><td>0,4828</td><td>(0,4828 + 0,1724) × 0,30 = 0,1966</td></tr>
+      <tr><td>20</td><td>0,25</td><td>0,8276</td><td>(0,8276 + 0,4828) × 0,25 = 0,3276</td></tr>
+      <tr><td>25</td><td>0,10</td><td>1,0000</td><td>(1,0000 + 0,8276) × 0,10 = 0,1828</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>0,7569</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p class="eq big">I<sub>G</sub> = 1 − 0,7569 = <strong>0,2431</strong></p>
+
+  <div class="box">
+    <span class="tag">Qué significa este 0,2431</span>
+    <p>La distribución del ingreso en esta muestra <strong>no está muy concentrada</strong>. No hay un porcentaje de la población que acapare la mayoría del ingreso total. Eso mismo ya se veía comparando columna a columna <span class="m">h<sub>i</sub></span> contra <span class="m">t(x<sub>i</sub>)</span>: los números se parecen bastante.</p>
+  </div>
+
+  <div class="box rigor">
+    <span class="tag">Sobre el redondeo</span>
+    <p>Si sumás la última columna tal como está redondeada a cuatro decimales, te da 0,7570. El valor exacto es 0,756897, que redondeado da 0,7569. La diferencia es solo acumulación de redondeos: conviene arrastrar los decimales hasta el final y recién redondear el resultado.</p>
+  </div>
+
+  <p>Una virtud práctica importante: <strong><span class="m">I<sub>G</sub></span> es adimensional</strong>. No está en pesos, ni en SMN, ni en hectáreas. Por eso permite comparar la concentración entre distribuciones que miden cosas distintas, en países distintos o en años distintos.</p>
+
+  <div class="check">
+    <span class="tag">Pará y pensá</span>
+    <p class="q">En una empresa de cinco socios, uno se queda con toda la ganancia y los otros cuatro con nada. ¿El índice de Gini vale 1?</p>
+    <details><summary>Ver la respuesta</summary>
+    <p><strong>No: vale 0,80.</strong> Con una muestra de n unidades, el máximo que puede alcanzar el índice es <span class="m">(n − 1) / n</span>. Acá, 4/5 = 0,80.</p>
+    <p>El 1 exacto es el caso límite, y se alcanza solo cuando n es enormemente grande. Con 1000 personas daría 0,999 y la diferencia no importa; con 5 socios, sí importa. Tenelo presente cada vez que apliques esto a grupos chicos: concentración de mercado entre pocas empresas, reparto entre socios, votos entre partidos.</p>
+    </details>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>El índice de Gini es el doble del área entre la bisectriz y la curva. Nada más que eso, y nada menos.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s10">
+  <p class="eyebrow">§ 10</p>
+  <h2>Qué significa el número: una escala para orientarse</h2>
+  <p class="lede">Calculaste 0,2431. ¿Eso es mucho o es poco? Sin una referencia, el número no dice nada.</p>
+
+  <p>Este es un problema real y no lo resuelve ninguna fórmula. El índice de Gini no tiene unidades y no viene con un cartel que diga «alto» o «bajo». Adquiere sentido <strong>solo por comparación</strong>: con otro país, con otro año, o con el mismo lugar antes y después de una política.</p>
+
+  <h3>Órdenes de magnitud del ingreso de los hogares</h3>
+
+  <div class="tw">
+  <table>
+    <caption>Una regla gruesa, solo para tener una intuición inicial</caption>
+    <thead><tr><th>Si el Gini del ingreso da…</th><th class="izq">Se suele describir como</th><th class="izq">Dónde se ve</th></tr></thead>
+    <tbody>
+      <tr><td>menos de 0,30</td><td class="izq">desigualdad baja</td><td class="izq">países nórdicos y varios de Europa continental</td></tr>
+      <tr><td>entre 0,30 y 0,40</td><td class="izq">desigualdad media</td><td class="izq">buena parte de Europa, Canadá, Japón</td></tr>
+      <tr><td>entre 0,40 y 0,50</td><td class="izq">desigualdad alta</td><td class="izq">Estados Unidos y la mayoría de América Latina</td></tr>
+      <tr><td>más de 0,50</td><td class="izq">desigualdad muy alta</td><td class="izq">varios países de América Latina y de África austral</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p>Tomá esa tabla por lo que es: <strong>una regla gruesa para no quedarte sin referencia</strong>, no una clasificación oficial. Nadie decretó que 0,40 sea la frontera de nada.</p>
+
+  <h3>El caso uruguayo, que es el que te van a pedir</h3>
+
+  <div class="box">
+    <span class="tag">Los números del INE</span>
+    <p>El Instituto Nacional de Estadística calcula estos indicadores a partir de la <strong>Encuesta Continua de Hogares</strong> y los publica todos los años. Para 2025 informó un <strong>coeficiente de Gini de 0,404</strong> y un <strong>ratio entre el decil 10 y el decil 1 de 12,4</strong>.</p>
+    <p>El ratio dice, en criollo, que el 10&nbsp;% de mayores ingresos recibe en promedio unas doce veces lo que recibe el 10&nbsp;% de menores ingresos. Es exactamente el cálculo que hicimos en el §&nbsp;7, hecho por una oficina de estadística con datos de todo el país.</p>
+    <p>El INE también publica el Gini <strong>por departamento</strong>, y viene señalando a Montevideo, Salto y Canelones como los de mayor desigualdad interna.</p>
+    <p class="fuente">Fuente: INE, <em>Indicadores de la distribución del ingreso, año 2025</em>, Encuesta Continua de Hogares.</p>
+  </div>
+
+  <h3>La trampa que este número trae de regalo</h3>
+
+  <p>Si buscás «Gini de Uruguay» vas a encontrar también valores como 0,39, y no es que alguien se haya equivocado. Es que <strong>hay más de una manera legítima de medir el ingreso</strong>, y cada una da un número distinto.</p>
+
+  <p>El propio boletín del INE lo deja a la vista: para el coeficiente de Gini usa el ingreso per cápita <em>sin</em> valor locativo, y para el ratio de deciles usa el ingreso <em>con</em> valor locativo. Dos indicadores publicados en la misma página, calculados sobre dos definiciones de ingreso distintas —cada una elegida por buenas razones técnicas.</p>
+
+  <div class="box warn">
+    <span class="tag">Lo que hay que preguntar siempre</span>
+    <p>Antes de comparar dos índices de Gini, preguntate:</p>
+    <p>① ¿Ingreso <strong>de qué</strong>? ¿Del hogar, per cápita, por adulto equivalente? &nbsp; ② ¿<strong>Antes o después</strong> de impuestos y transferencias? &nbsp; ③ ¿Incluye o no el <strong>valor locativo</strong>, las transferencias en especie, el autoconsumo? &nbsp; ④ ¿Es ingreso o es <strong>riqueza</strong>? El Gini de la riqueza siempre da mucho más alto.</p>
+    <p>Si las respuestas no coinciden, los dos números no son comparables por más que los dos se llamen «Gini». <strong>Este es, lejos, el error más común y el más invisible</strong> en trabajos e informes.</p>
+  </div>
+
+  <div class="check">
+    <span class="tag">Pará y pensá</span>
+    <p class="q">Un informe dice que la desigualdad de un país bajó de 0,45 a 0,41 en diez años. ¿Alcanza para afirmar que la gente de abajo está mejor?</p>
+    <details><summary>Ver la respuesta</summary>
+    <p><strong>No alcanza</strong>, y por dos motivos distintos.</p>
+    <p>El primero ya lo sabés desde el §&nbsp;2: el Gini <strong>no dice nada sobre niveles</strong>. Si todos los ingresos cayeron, pero los de arriba cayeron más, el índice baja y sin embargo <em>todos</em> están peor. Una crisis puede «mejorar» el Gini.</p>
+    <p>El segundo es el de esta sección: hay que verificar que los dos números estén calculados sobre <strong>la misma definición de ingreso</strong>. Diez años dan tiempo de sobra para un cambio de metodología, y de hecho es habitual que lo haya.</p>
+    <p>Para contestar la pregunta hacen falta otras dos cosas: la evolución del ingreso <em>real</em> del quintil 1, y la nota metodológica del informe.</p>
+    </details>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Un índice de Gini suelto no significa nada: significa por comparación, y solo si las dos cosas que comparás están medidas igual.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s11">
+  <p class="eyebrow">§ 11</p>
+  <h2>Por qué se llama «sintético»</h2>
+  <p class="lede">El nombre del índice es, en realidad, la advertencia sobre sus límites.</p>
+
+  <p>Un índice sintético resume. Y todo resumen, por definición, tira información a la basura. Conviene saber exactamente cuál.</p>
+
+  <h3>Límite 1 · No dice quién</h3>
+
+  <p>Cuando <span class="m">I<sub>G</sub></span> indica que hay concentración, <strong>no sabemos qué porcentaje de la muestra acumula la mayoría del ingreso total</strong>. Lo único que mide el índice es <em>si existe</em> concentración y da una magnitud de esa concentración. Nada más. De ahí el nombre.</p>
+
+  <p>Si querés saber quién, tenés que volver a la tabla o a la curva: son ellas las que contienen la información completa. El índice es un titular, no la nota.</p>
+
+  <h3>Límite 2 · Dos repartos muy distintos pueden dar el mismo número</h3>
+
+  <p>Si dos distribuciones tienen la misma área entre la bisectriz y la curva, el índice toma el mismo valor —aunque las curvas tengan formas completamente distintas y describan sociedades que no se parecen en nada.</p>
+
+  <div class="figrow">
+    <figure>
+      <svg viewBox="0 0 240 248" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Distribución A</title>
+        <desc>Curva de Lorenz con un quiebre temprano y pronunciado.</desc>
+        <path class="areaA" d="M36,206 L216,26 L126,170 Z"/>
+        <line class="ax" x1="36" y1="26" x2="36" y2="206"/>
+        <line class="ax" x1="36" y1="206" x2="216" y2="206"/>
+        <line class="diag" x1="36" y1="206" x2="216" y2="26"/>
+        <polyline class="lor" points="36,206 126,170 216,26"/>
+        <circle class="dot" cx="126" cy="170" r="3.5"/>
+        <text class="tk" x="30" y="209" text-anchor="end">0</text>
+        <text class="tk" x="30" y="29" text-anchor="end">1</text>
+        <text class="tk" x="216" y="220" text-anchor="middle">1</text>
+        <text class="lbb" x="120" y="236" text-anchor="middle">I<tspan font-size="8" dy="2">G</tspan><tspan dy="-2"> = 0,30</tspan></text>
+      </svg>
+      <figcaption><strong>Distribución A.</strong> El 50&nbsp;% más pobre aporta apenas el 20&nbsp;% del ingreso. Base muy castigada, reparto más parejo de ahí para arriba.</figcaption>
+    </figure>
+
+    <figure>
+      <svg viewBox="0 0 240 248" role="img" xmlns="http://www.w3.org/2000/svg">
+        <title>Distribución B</title>
+        <desc>Curva de Lorenz con un quiebre tardío y una punta muy pronunciada al final.</desc>
+        <path class="areaA" d="M36,206 L216,26 L162,134 Z"/>
+        <line class="ax" x1="36" y1="26" x2="36" y2="206"/>
+        <line class="ax" x1="36" y1="206" x2="216" y2="206"/>
+        <line class="diag" x1="36" y1="206" x2="216" y2="26"/>
+        <polyline class="lor" points="36,206 162,134 216,26"/>
+        <circle class="dot" cx="162" cy="134" r="3.5"/>
+        <text class="tk" x="30" y="209" text-anchor="end">0</text>
+        <text class="tk" x="30" y="29" text-anchor="end">1</text>
+        <text class="tk" x="216" y="220" text-anchor="middle">1</text>
+        <text class="lbb" x="120" y="236" text-anchor="middle">I<tspan font-size="8" dy="2">G</tspan><tspan dy="-2"> = 0,30</tspan></text>
+      </svg>
+      <figcaption><strong>Distribución B.</strong> El 70&nbsp;% más pobre aporta el 40&nbsp;%. La base está mejor, pero el 30&nbsp;% de arriba se lleva el 60&nbsp;% del total.</figcaption>
+    </figure>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">La moraleja</span>
+    <p>Las dos áreas sombreadas miden exactamente lo mismo, así que <strong>el índice de Gini vale 0,30 en ambos casos</strong>. Pero un abogado laboralista, un economista o un sociólogo dirían que son dos problemas sociales distintos y que ameritan políticas distintas.</p>
+    <p>Fijate además que las dos curvas <em>se cruzan</em>. Cuando eso pasa, ninguna de las dos distribuciones es «inequívocamente más desigual» que la otra: depende de qué tramo de la población te importe.</p>
+  </div>
+
+  <p>La conclusión práctica no es que el Gini sirva poco, sino <strong>cómo usarlo</strong>: el índice para comparar y ordenar rápido, la curva y la tabla para entender qué está pasando. Nunca uno sin los otros.</p>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>El índice ordena y compara; la curva y la tabla explican. Nunca uses uno sin los otros.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s12">
+  <p class="eyebrow">§ 12</p>
+  <h2>Datos agrupados en intervalos</h2>
+  <p class="lede">Dos ajustes, y todo lo demás funciona igual.</p>
+
+  <p>Cuando los datos vienen agrupados en intervalos en lugar de valores puntuales, el procedimiento no cambia. Solo hay dos modificaciones:</p>
+
+  <ol class="steps">
+    <li><strong>Se usa la marca de clase como <span class="m">x<sub>i</sub></span></strong> en el cálculo de <span class="m">x<sub>i</sub> × n<sub>i</sub></span>. Es el mismo supuesto de siempre: representamos todo el intervalo por su punto medio.</li>
+    <li><strong>La mediala se interpola</strong>, con el mismo razonamiento que ya usás para la mediana, porque el valor cae dentro de un intervalo y no sobre un punto.</li>
+  </ol>
+
+  <p class="eq big">
+    x<sub>med</sub> = x′<sub>i−1</sub> +
+    <span class="frac">
+      <span class="num">0,5 − T(x′<sub>i−1</sub>)</span>
+      <span class="den">T(x′<sub>i</sub>) − T(x′<sub>i−1</sub>)</span>
+    </span>
+    ( x′<sub>i</sub> − x′<sub>i−1</sub> )
+    <span class="eqname">mediala en datos agrupados</span>
+  </p>
+
+  <div class="read">
+    <span class="tag">Qué es cada símbolo</span>
+    <ul>
+      <li><span class="m">x′<sub>i−1</sub></span> y <span class="m">x′<sub>i</sub></span> — extremo inferior y superior del intervalo al que pertenece la mediala.</li>
+      <li><span class="m">T(x′<sub>i</sub>)</span> — valor de T en el intervalo al que pertenece la mediala.</li>
+      <li><span class="m">T(x′<sub>i−1</sub>)</span> — valor de T en el intervalo anterior. Si la mediala cae en el primer intervalo, vale 0.</li>
+    </ul>
+  </div>
+
+  <h3>Un ejemplo completo con intervalos</h3>
+
+  <p>Mil hogares, ingreso mensual en miles de pesos, agrupado en cuatro intervalos.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Ejemplo con intervalos · la marca de clase hace de x<sub>i</sub></caption>
+    <thead><tr><th>Intervalo</th><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th>h<sub>i</sub></th><th>F*(x<sub>i</sub>)</th><th>x<sub>i</sub> n<sub>i</sub></th><th>t(x<sub>i</sub>)</th><th>T(x<sub>i</sub>)</th></tr></thead>
+    <tbody>
+      <tr><td>[0 ; 10)</td><td>5</td><td>300</td><td class="hl-pop">0,30</td><td class="hl-pop">0,30</td><td>1500</td><td class="hl-inc">0,0938</td><td class="hl-inc">0,0938</td></tr>
+      <tr><td>[10 ; 20)</td><td>15</td><td>400</td><td class="hl-pop">0,40</td><td class="hl-pop">0,70</td><td>6000</td><td class="hl-inc">0,3750</td><td class="hl-inc">0,4688</td></tr>
+      <tr><td>[20 ; 30)</td><td>25</td><td>200</td><td class="hl-pop">0,20</td><td class="hl-pop">0,90</td><td>5000</td><td class="hl-inc">0,3125</td><td class="hl-inc">0,7813</td></tr>
+      <tr><td>[30 ; 40)</td><td>35</td><td>100</td><td class="hl-pop">0,10</td><td class="hl-pop">1,00</td><td>3500</td><td class="hl-inc">0,2188</td><td class="hl-inc">1,0000</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>&nbsp;</td><td>1000</td><td>1,00</td><td>&nbsp;</td><td>16&nbsp;000</td><td>1,0000</td><td>&nbsp;</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p><strong>Mediala.</strong> El primer intervalo donde <span class="m">T ≥ 0,5</span> es [20 ; 30). Entonces <span class="m">x′<sub>i−1</sub> = 20</span>, <span class="m">x′<sub>i</sub> = 30</span>, <span class="m">T(x′<sub>i−1</sub>) = 0,46875</span> y <span class="m">T(x′<sub>i</sub>) = 0,78125</span>:</p>
+
+  <p class="eq">
+    x<sub>med</sub> = 20 +
+    <span class="frac"><span class="num">0,5 − 0,46875</span><span class="den">0,78125 − 0,46875</span></span>
+    × 10 = 20 + 0,1 × 10 = <strong>21</strong>
+  </p>
+
+  <p>La mediana, interpolada de la misma manera sobre <span class="m">F*</span>, da <strong>15</strong>. Otra vez la mediala queda por encima: hay concentración.</p>
+
+  <p><strong>Gini.</strong> Los cuatro trapecios dan, esta vez con valores exactos:</p>
+
+  <p class="eq">0,028125 + 0,225 + 0,25 + 0,178125 = 0,68125</p>
+
+  <p class="eq big">I<sub>G</sub> = 1 − 0,68125 = 0,31875 ≈ <strong>0,3188</strong></p>
+
+  <div class="box warn">
+    <span class="tag">Por qué acá arrastramos tantos decimales</span>
+    <p>Si redondeás cada trapecio a cuatro decimales antes de sumar, te da 0,6812 y el índice te queda en 0,3188 o en 0,3187 según por dónde entres. La diferencia es pura acumulación de redondeos, no un error de método.</p>
+    <p>Es el mismo problema que vimos en el §&nbsp;9, y la regla es siempre la misma: <strong>arrastrá los decimales hasta el final y redondeá una sola vez, en el resultado</strong>. Acá los valores exactos tienen seis decimales, así que los escribimos completos y recién al final anotamos 0,3188.</p>
+  </div>
+
+  <div class="box rigor">
+    <span class="tag">Advertencia sobre el supuesto</span>
+    <p>Al usar la marca de clase estamos suponiendo que dentro de cada intervalo el ingreso se reparte de forma pareja. Eso <em>subestima</em> la concentración real, sobre todo si el último intervalo es ancho o abierto. El número que se obtiene con datos agrupados es una aproximación, y casi siempre por lo bajo.</p>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>Con datos agrupados cambia el insumo —la marca de clase—, no el método. Y el resultado queda corto.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s13">
+  <p class="eyebrow">§ 13</p>
+  <h2>La vuelta completa: las veinte mujeres, otra vez</h2>
+  <p class="lede">Los mismos datos del principio, ahora con todas las herramientas puestas.</p>
+
+  <p>Volvamos al relevamiento del §&nbsp;0. Veinte mujeres, número de hijos. Lo primero es aplicar el filtro del §&nbsp;1: <strong>¿la suma <span class="m">Σ x<sub>i</sub> n<sub>i</sub></span> significa algo?</strong></p>
+
+  <p>Sí: vale 37 y es <strong>el total de hijos del grupo</strong>. Es una cantidad real, no negativa, y está repartida de manera desigual entre las veinte entrevistadas. Pasa el test. Se le puede aplicar todo el aparato.</p>
+
+  <div class="tw">
+  <table>
+    <caption>La tabla del §&nbsp;0, ampliada con el mundo de la plata —acá, de los hijos</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th>h<sub>i</sub></th><th>F*(x<sub>i</sub>)</th><th>x<sub>i</sub> n<sub>i</sub></th><th class="newcol">t(x<sub>i</sub>)</th><th>T(x<sub>i</sub>)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>3</td><td class="hl-pop">0,15</td><td class="hl-pop">0,15</td><td>0</td><td class="hl-inc">0,0000</td><td class="hl-inc">0,0000</td></tr>
+      <tr><td>1</td><td>5</td><td class="hl-pop">0,25</td><td class="hl-pop">0,40</td><td>5</td><td class="hl-inc">0,1351</td><td class="hl-inc">0,1351</td></tr>
+      <tr><td>2</td><td>6</td><td class="hl-pop">0,30</td><td class="hl-pop">0,70</td><td>12</td><td class="hl-inc">0,3243</td><td class="hl-inc">0,4595</td></tr>
+      <tr><td>3</td><td>4</td><td class="hl-pop">0,20</td><td class="hl-pop">0,90</td><td>12</td><td class="hl-inc">0,3243</td><td class="hl-inc">0,7838</td></tr>
+      <tr><td>4</td><td>2</td><td class="hl-pop">0,10</td><td class="hl-pop">1,00</td><td>8</td><td class="hl-inc">0,2162</td><td class="hl-inc">1,0000</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>20</td><td>1,00</td><td>&nbsp;</td><td>37</td><td>1,0000</td><td>&nbsp;</td></tr></tfoot>
+  </table>
+  </div>
+
+  <div class="read">
+    <span class="tag">Comparar las dos zonas de color, fila por fila</span>
+    <ul>
+      <li>El <strong>15&nbsp;%</strong> de las mujeres aporta el <strong>0&nbsp;%</strong> de los hijos. Son las tres que no tienen ninguno: existen en la muestra pero no aportan nada al total.</li>
+      <li>El <strong>25&nbsp;%</strong> aporta el <strong>13,51&nbsp;%</strong>. Todavía la gente le gana a los hijos.</li>
+      <li>El <strong>30&nbsp;%</strong> aporta el <strong>32,43&nbsp;%</strong>. Acá se emparejan casi exactamente.</li>
+      <li>El <strong>20&nbsp;%</strong> aporta el <strong>32,43&nbsp;%</strong> — el mismo aporte que la fila anterior, pero con menos mujeres. Cada una pesa más.</li>
+      <li>El <strong>10&nbsp;%</strong> aporta el <strong>21,62&nbsp;%</strong>. Dos mujeres, más de la quinta parte del total.</li>
+    </ul>
+  </div>
+
+  <p>El patrón es inconfundible: abajo la gente le gana a los hijos, arriba los hijos le ganan a la gente. Eso es exactamente lo que la Curva de Lorenz dibuja.</p>
+
+  <h3>Mediana contra mediala</h3>
+
+  <p>La <strong>mediana vale 2</strong>: el primer <span class="m">x<sub>i</sub></span> donde <span class="m">F*</span> pasa 0,5. La mitad de las mujeres tiene dos hijos o menos.</p>
+
+  <p>La <strong>mediala vale 3</strong>: el primer <span class="m">x<sub>i</sub></span> donde <span class="m">T</span> pasa 0,5, porque <span class="m">T(2) = 0,4595</span> todavía no llega y <span class="m">T(3) = 0,7838</span> ya la pasó. La mitad de los hijos del grupo la aportan mujeres con tres hijos o menos.</p>
+
+  <p>No coinciden, y la mediala está por encima. <strong>Hay concentración.</strong></p>
+
+  <h3>La curva</h3>
+
+  <figure>
+    <svg viewBox="0 0 360 344" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Curva de Lorenz del número de hijos</title>
+      <desc>La curva arranca con un tramo horizontal correspondiente al quince por ciento de mujeres sin hijos y luego sube con pendiente creciente.</desc>
+      <text class="lb" x="52" y="22">T(x<tspan font-size="8" dy="2">i</tspan>)</text>
+      <path class="areaA" d="M52,304 L322,34 L295,92.4 L241,180 L160,267.5 L92.5,304 Z"/>
+      <line class="grid" x1="106" y1="34" x2="106" y2="304"/>
+      <line class="grid" x1="160" y1="34" x2="160" y2="304"/>
+      <line class="grid" x1="214" y1="34" x2="214" y2="304"/>
+      <line class="grid" x1="268" y1="34" x2="268" y2="304"/>
+      <line class="grid" x1="52" y1="250" x2="322" y2="250"/>
+      <line class="grid" x1="52" y1="196" x2="322" y2="196"/>
+      <line class="grid" x1="52" y1="142" x2="322" y2="142"/>
+      <line class="grid" x1="52" y1="88" x2="322" y2="88"/>
+      <line class="ax" x1="52" y1="34" x2="52" y2="304"/>
+      <line class="ax" x1="52" y1="304" x2="322" y2="304"/>
+      <line class="diag" x1="52" y1="304" x2="322" y2="34"/>
+      <polyline class="lor" points="52,304 92.5,304 160,267.5 241,180 295,92.4 322,34"/>
+      <circle class="dot" cx="92.5" cy="304" r="3.2"/>
+      <circle class="dot" cx="160" cy="267.5" r="3.2"/>
+      <circle class="dot" cx="241" cy="180" r="3.2"/>
+      <circle class="dot" cx="295" cy="92.4" r="3.2"/>
+      <text class="tk" x="46" y="307" text-anchor="end">0</text>
+      <text class="tk" x="46" y="199" text-anchor="end">0,4</text>
+      <text class="tk" x="46" y="91" text-anchor="end">0,8</text>
+      <text class="tk" x="46" y="37" text-anchor="end">1,0</text>
+      <text class="tk" x="52" y="318" text-anchor="middle">0</text>
+      <text class="tk" x="160" y="318" text-anchor="middle">0,4</text>
+      <text class="tk" x="268" y="318" text-anchor="middle">0,8</text>
+      <text class="tk" x="322" y="318" text-anchor="middle">1,0</text>
+      <text class="lb" x="187" y="338" text-anchor="middle">F*(x<tspan font-size="8" dy="2">i</tspan>)</text>
+      <text class="lb" x="252" y="66" fill="#a8801f" font-weight="700">bisectriz</text>
+      <text class="lbb" x="196" y="212">A</text>
+    </svg>
+    <figcaption>El tramo horizontal del arranque es la firma visual del cero: el 15&nbsp;% de las mujeres no aporta nada al total, así que la curva avanza sin subir.</figcaption>
+  </figure>
+
+  <div class="box">
+    <span class="tag">Un detalle que no aparecía en el ejemplo de los SMN</span>
+    <p>Cuando la variable toma el valor <strong>0</strong>, la curva arranca con un <strong>tramo perfectamente horizontal</strong>. Tiene todo el sentido: incorporamos gente al eje horizontal y no incorporamos nada al vertical.</p>
+    <p>En el ejemplo del ingreso eso no pasaba porque nadie ganaba 0 SMN. Cuando sí hay ceros —desocupados en una distribución de salarios, hogares sin tierra en un censo agropecuario— la curva siempre empieza pegada al eje. Y ese tramo plano, por sí solo, ya es un dato del que hay mucho que decir.</p>
+  </div>
+
+  <h3>El índice</h3>
+
+  <div class="tw">
+  <table>
+    <caption>Los cinco trapecios</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>h<sub>i</sub></th><th>T(x<sub>i</sub>)</th><th>( T(x<sub>i</sub>) + T(x<sub>i−1</sub>) ) × h<sub>i</sub></th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0,15</td><td>0,0000</td><td>(0,0000 + 0) × 0,15 = 0,0000</td></tr>
+      <tr><td>1</td><td>0,25</td><td>0,1351</td><td>(0,1351 + 0,0000) × 0,25 = 0,0338</td></tr>
+      <tr><td>2</td><td>0,30</td><td>0,4595</td><td>(0,4595 + 0,1351) × 0,30 = 0,1784</td></tr>
+      <tr><td>3</td><td>0,20</td><td>0,7838</td><td>(0,7838 + 0,4595) × 0,20 = 0,2486</td></tr>
+      <tr><td>4</td><td>0,10</td><td>1,0000</td><td>(1,0000 + 0,7838) × 0,10 = 0,1784</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>0,6392</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p class="eq big">I<sub>G</sub> = 1 − 0,6392 = <strong>0,3608</strong></p>
+
+  <p>Comparado con el ejemplo de los SMN, que daba 0,2431, este reparto está <strong>más concentrado</strong>. Y se entiende por qué: acá hay un 15&nbsp;% que aporta exactamente cero, y en aquel ejemplo el aporte mínimo era 6,9&nbsp;%. Los ceros empujan el índice hacia arriba con mucha fuerza.</p>
+
+  <div class="box rigor">
+    <span class="tag">Una salvedad sobre esa comparación</span>
+    <p>Estamos comparando un índice calculado sobre 20 casos con otro calculado sobre 1000, y en el §&nbsp;9 vimos que el techo del índice depende de n: vale <span class="m">(n − 1)/n</span>. Acá el techo es 0,95 y allá 0,999.</p>
+    <p>La diferencia es chica y no invierte la conclusión, pero la regla general sí importa: <strong>comparar Ginis de muestras de tamaño muy distinto exige cuidado</strong>, sobre todo cuando alguna es realmente pequeña. Con 5 o 6 casos, el techo baja tanto que la comparación directa deja de tener sentido.</p>
+  </div>
+
+  <div class="box warn">
+    <span class="tag">Lo más importante de esta sección</span>
+    <p>El número 0,3608 <strong>está bien calculado</strong>. La matemática no tiene nada que objetar: hay un total, está repartido, y así de desigual está repartido.</p>
+    <p>Pero fijate en lo que <em>no</em> hizo la matemática. Cuando decimos «concentración del ingreso», la palabra viene cargada: sugiere un problema, una injusticia, algo que corregir. Cuando decimos «concentración de hijos», esa carga no corresponde: tener menos hijos que otra persona no es una carencia, es —en la enorme mayoría de los casos— una decisión, una etapa de la vida, o simplemente otra biografía.</p>
+    <p><strong>La fórmula es ciega a esa diferencia. Vos no.</strong> El índice describe una forma de reparto; qué significa ese reparto lo pone el investigador, no la cuenta.</p>
+  </div>
+
+  <div class="box rigor">
+    <span class="tag">Una objeción metodológica, de yapa</span>
+    <p>Hay algo que esta tabla no registra y que cambiaría todo: <strong>la edad de las entrevistadas</strong>. Una mujer de 25 años y una de 45 no están en el mismo punto de su historia reproductiva, así que compararlas como si fueran equivalentes mezcla dos cosas distintas.</p>
+    <p>Es un buen recordatorio general: las herramientas estadísticas trabajan con lo que les das. Si la variable de control importante no está en la tabla, ningún índice te va a avisar que falta.</p>
+  </div>
+
+  <div class="ex">
+    <span class="tag">Ejercicio de cierre</span>
+    <ol>
+      <li>Supongamos que las tres mujeres sin hijos hubieran tenido un hijo cada una, y todo lo demás quedara igual. Rehacé la tabla y calculá el nuevo I<sub>G</sub>. ¿Subió o bajó? ¿Por qué era previsible?</li>
+      <li>Dibujá a mano la nueva curva de Lorenz sobre la anterior. ¿Desapareció el tramo horizontal? ¿Qué le pasó a la panza?</li>
+      <li>Sin hacer ninguna cuenta: si a todas las mujeres de la muestra original les sumáramos un hijo, ¿el índice de Gini subiría, bajaría o quedaría igual? Justificá pensando en qué le pasa a la razón entre x<sub>i</sub>n<sub>i</sub> y el total.</li>
+    </ol>
+    <p style="margin-top:14px;font-size:.9rem;color:var(--ink-3)"><strong>Para controlar.</strong> Punto 1: total = 40, I<sub>G</sub> = 0,27 — bajó, y era previsible porque desaparecen los ceros, que son lo que más empuja el índice hacia arriba. &nbsp; Punto 3: bajó también, a 0,234. Sumarle lo mismo a todos achica las diferencias <em>relativas</em>, que es lo único que el índice mide.</p>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>La fórmula es ciega al significado de lo que reparte. El significado lo ponés vos.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s14">
+  <p class="eyebrow">§ 14</p>
+  <h2>Un ejercicio de parcial, resuelto de principio a fin</h2>
+  <p class="lede">Todo el documento aplicado a un caso nuevo, sin saltear ningún paso y explicando cada decisión.</p>
+
+  <div class="box">
+    <span class="tag">La letra</span>
+    <p>Se releva a <strong>20 personas adultas</strong> de un barrio y se les pregunta cuántas horas por semana dedican a <strong>trabajo no remunerado</strong> —tareas domésticas y cuidados dentro del propio hogar. Las respuestas, en el orden en que fueron llegando, son:</p>
+    <p class="raw" style="margin:14px 0 4px">0&nbsp; 30&nbsp; 10&nbsp; 0&nbsp; 20&nbsp; 10&nbsp; 40&nbsp; 0&nbsp; 10&nbsp; 20<br>30&nbsp; 0&nbsp; 10&nbsp; 20&nbsp; 0&nbsp; 40&nbsp; 10&nbsp; 20&nbsp; 30&nbsp; 0</p>
+    <p style="margin-top:14px"><strong>Se pide:</strong> ① Justificar si corresponde estudiar la concentración de esta variable. ② Armar la tabla completa. ③ Calcular media, mediana y mediala. ④ Calcular el índice de Gini. ⑤ Interpretar el resultado.</p>
+  </div>
+
+  <p style="color:var(--ink-3);font-size:.94rem">Los datos son inventados para practicar. Resolvelo vos primero y después seguí leyendo: si mirás la solución de entrada, el ejercicio no enseña nada.</p>
+
+  <h3>Paso 1 · ¿Corresponde?</h3>
+
+  <p>Esta es la pregunta del §&nbsp;1 y hay que contestarla <strong>antes</strong> de hacer una sola cuenta. ¿La suma de todas las horas significa algo?</p>
+
+  <p>Sí: <strong>es el total de horas de trabajo no remunerado que produce el grupo por semana</strong>. Existe, se puede contar, es una cantidad que el grupo sostiene y que está repartida entre sus integrantes de manera desigual. Es cuantitativa, no negativa y aditiva. <strong>Corresponde.</strong></p>
+
+  <p>Compará con lo que pasaría si la variable fuera «edad de la persona»: la suma de las edades no es nada, y ahí el ejercicio se contestaría diciendo que no corresponde.</p>
+
+  <h3>Paso 2 · Ordenar y contar</h3>
+
+  <div class="box warn">
+    <span class="tag">Acá se pierde el ejercicio entero</span>
+    <p>Los datos vienen <strong>desordenados</strong>, como en cualquier relevamiento real. Si armás la tabla en el orden en que aparecen —0, 30, 10, 0, 20…— <em>todo</em> lo que viene después queda mal: la acumulada, la curva, el índice.</p>
+    <p>Primero se ordenan los valores distintos de menor a mayor. Recién después se cuenta.</p>
+  </div>
+
+  <p>Los valores distintos son 0, 10, 20, 30 y 40. Contando cuántas veces aparece cada uno:</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 2 · El conteo</caption>
+    <thead><tr><th>Horas (x<sub>i</sub>)</th><th>Conteo</th><th>n<sub>i</sub></th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>||||||</td><td>6</td></tr>
+      <tr><td>10</td><td>|||||</td><td>5</td></tr>
+      <tr><td>20</td><td>||||</td><td>4</td></tr>
+      <tr><td>30</td><td>|||</td><td>3</td></tr>
+      <tr><td>40</td><td>||</td><td>2</td></tr>
+    </tbody>
+    <tfoot><tr><td>Total</td><td>&nbsp;</td><td>20</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p>Primer control: 6 + 5 + 4 + 3 + 2 = 20, que es la cantidad de personas relevadas. Si no diera 20, hay que volver a contar antes de seguir.</p>
+
+  <h3>Paso 3 · La tabla completa</h3>
+
+  <p>Ahora las dos mitades: el mundo de la gente en verde, el mundo de las horas en dorado. Se construyen exactamente igual que en el §&nbsp;4.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 3 · Todo junto</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>n<sub>i</sub></th><th>h<sub>i</sub></th><th>F*(x<sub>i</sub>)</th><th>x<sub>i</sub> n<sub>i</sub></th><th>t(x<sub>i</sub>)</th><th>T(x<sub>i</sub>)</th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>6</td><td class="hl-pop">0,30</td><td class="hl-pop">0,30</td><td>0</td><td class="hl-inc">0,0000</td><td class="hl-inc">0,0000</td></tr>
+      <tr><td>10</td><td>5</td><td class="hl-pop">0,25</td><td class="hl-pop">0,55</td><td>50</td><td class="hl-inc">0,1667</td><td class="hl-inc">0,1667</td></tr>
+      <tr><td>20</td><td>4</td><td class="hl-pop">0,20</td><td class="hl-pop">0,75</td><td>80</td><td class="hl-inc">0,2667</td><td class="hl-inc">0,4333</td></tr>
+      <tr><td>30</td><td>3</td><td class="hl-pop">0,15</td><td class="hl-pop">0,90</td><td>90</td><td class="hl-inc">0,3000</td><td class="hl-inc">0,7333</td></tr>
+      <tr><td>40</td><td>2</td><td class="hl-pop">0,10</td><td class="hl-pop">1,00</td><td>80</td><td class="hl-inc">0,2667</td><td class="hl-inc">1,0000</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>20</td><td>1,00</td><td>&nbsp;</td><td>300</td><td>1,0000</td><td>&nbsp;</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p>De dónde salió cada columna, por si alguna quedó floja:</p>
+
+  <ul class="plain">
+    <li><span class="m">h<sub>i</sub></span> — cada n<sub>i</sub> dividido 20. Por ejemplo, 5 ⁄ 20 = 0,25.</li>
+    <li><span class="m">F*</span> — las h<sub>i</sub> sumadas hacia abajo: 0,30 → 0,55 → 0,75 → 0,90 → 1,00.</li>
+    <li><span class="m">x<sub>i</sub> n<sub>i</sub></span> — las horas que junta cada grupo. Las 4 personas de 20 horas juntan 20 × 4 = 80 horas.</li>
+    <li><span class="m">t(x<sub>i</sub>)</span> — cada x<sub>i</sub>n<sub>i</sub> dividido 300. Por ejemplo, 80 ⁄ 300 = 0,2667.</li>
+    <li><span class="m">T</span> — las t sumadas hacia abajo.</li>
+  </ul>
+
+  <p>Segundo control: h<sub>i</sub> suma 1, t(x<sub>i</sub>) suma 1, F* y T terminan en 1. Todo cierra.</p>
+
+  <div class="box warn">
+    <span class="tag">El error de columna más frecuente</span>
+    <p>La primera fila tiene <span class="m">n<sub>i</sub> = 6</span> pero <span class="m">x<sub>i</sub>n<sub>i</sub> = 0</span>. No es una errata: seis personas que hacen cero horas aportan cero horas. <strong>Son mucha gente y son nada de trabajo.</strong></p>
+    <p>Si en esa celda escribís 6, estás confundiendo <em>cuántos son</em> con <em>cuánto aportan</em>, que es justamente la distinción sobre la que se apoya todo el capítulo.</p>
+  </div>
+
+  <h3>Paso 4 · Media, mediana y mediala</h3>
+
+  <p class="eq">media = <span class="frac"><span class="num">300</span><span class="den">20</span></span> = 15 horas semanales</p>
+
+  <p><strong>Mediana = 10.</strong> Es el primer valor donde F* alcanza o supera 0,5. En la fila del 0, F* vale 0,30 y todavía no llega; en la fila del 10 vale 0,55 y ya la pasó. La mitad de las personas hace 10 horas semanales o menos.</p>
+
+  <p><strong>Mediala = 30.</strong> Es el primer valor donde T alcanza o supera 0,5. En la fila del 20, T vale 0,4333 y no llega; en la del 30 vale 0,7333 y la pasa. La mitad de las horas del grupo las hacen personas que dedican 30 horas o menos.</p>
+
+  <div class="box">
+    <span class="tag">Acá ya se puede contestar la pregunta ⑤, antes de calcular el índice</span>
+    <p>Mediana 10 contra mediala 30. <strong>Están muy separadas</strong>, y siempre en el mismo sentido: la mediala por encima. Eso ya es concentración, y de la grande.</p>
+    <p>Dicho en palabras: la mitad de las personas hace 10 horas o menos, pero para juntar la mitad de todas las horas hay que llegar hasta las que hacen 30. <strong>El trabajo no remunerado del grupo lo sostiene una minoría.</strong></p>
+  </div>
+
+  <h3>Paso 5 · La curva</h3>
+
+  <p>Los puntos salen directo de las dos columnas acumuladas: (0,30&nbsp;;&nbsp;0), (0,55&nbsp;;&nbsp;0,1667), (0,75&nbsp;;&nbsp;0,4333), (0,90&nbsp;;&nbsp;0,7333) y (1&nbsp;;&nbsp;1).</p>
+
+  <figure>
+    <svg viewBox="0 0 360 344" role="img" xmlns="http://www.w3.org/2000/svg">
+      <title>Curva de Lorenz del trabajo no remunerado</title>
+      <desc>La curva arranca con un tramo horizontal que cubre el treinta por ciento de las personas y después sube con fuerza.</desc>
+      <path d="M52,304 L322,34 L295.0,106.0 L254.5,187.0 L200.5,259.0 L133.0,304 Z" fill="#a8801f" opacity="0.20"/>
+      <line class="grid" x1="106" y1="34" x2="106" y2="304"/>
+      <line class="grid" x1="160" y1="34" x2="160" y2="304"/>
+      <line class="grid" x1="214" y1="34" x2="214" y2="304"/>
+      <line class="grid" x1="268" y1="34" x2="268" y2="304"/>
+      <line class="grid" x1="52" y1="250" x2="322" y2="250"/>
+      <line class="grid" x1="52" y1="196" x2="322" y2="196"/>
+      <line class="grid" x1="52" y1="142" x2="322" y2="142"/>
+      <line class="grid" x1="52" y1="88" x2="322" y2="88"/>
+      <line class="ax" x1="52" y1="34" x2="52" y2="304"/>
+      <line class="ax" x1="52" y1="304" x2="322" y2="304"/>
+      <line class="diag" x1="52" y1="304" x2="322" y2="34"/>
+      <polyline class="lor" points="52,304 133.0,304 200.5,259.0 254.5,187.0 295.0,106.0 322,34"/>
+      <circle class="dot" cx="133.0" cy="304" r="3.2"/>
+      <circle class="dot" cx="200.5" cy="259.0" r="3.2"/>
+      <circle class="dot" cx="254.5" cy="187.0" r="3.2"/>
+      <circle class="dot" cx="295.0" cy="106.0" r="3.2"/>
+      <text class="lbb" x="205" y="205" font-size="15">A</text>
+      <text class="tk" x="46" y="307" text-anchor="end">0</text>
+      <text class="tk" x="46" y="199" text-anchor="end">0,4</text>
+      <text class="tk" x="46" y="91" text-anchor="end">0,8</text>
+      <text class="tk" x="46" y="37" text-anchor="end">1,0</text>
+      <text class="tk" x="52" y="318" text-anchor="middle">0</text>
+      <text class="tk" x="160" y="318" text-anchor="middle">0,4</text>
+      <text class="tk" x="268" y="318" text-anchor="middle">0,8</text>
+      <text class="tk" x="322" y="318" text-anchor="middle">1,0</text>
+      <text class="lb" x="187" y="338" text-anchor="middle">F*(x<tspan font-size="8" dy="2">i</tspan>)</text>
+      <text class="lb" x="52" y="22">T(x<tspan font-size="8" dy="2">i</tspan>)</text>
+      <text class="lb" x="252" y="66" fill="#a8801f" font-weight="700">bisectriz</text>
+    </svg>
+    <figcaption>El tramo plano del arranque cubre al 30&nbsp;% de las personas: son las seis que no hacen ninguna hora. Avanzamos en gente sin avanzar nada en horas.</figcaption>
+  </figure>
+
+  <h3>Paso 6 · El índice</h3>
+
+  <p>Se arma una columna con <span class="m">(T(x<sub>i</sub>) + T(x<sub>i−1</sub>)) × h<sub>i</sub></span>, recordando que <span class="m">T(x<sub>0</sub>) = 0</span>.</p>
+
+  <div class="tw">
+  <table>
+    <caption>Paso 6 · Los cinco trapecios</caption>
+    <thead><tr><th>x<sub>i</sub></th><th>h<sub>i</sub></th><th>T(x<sub>i</sub>)</th><th>( T(x<sub>i</sub>) + T(x<sub>i−1</sub>) ) × h<sub>i</sub></th></tr></thead>
+    <tbody>
+      <tr><td>0</td><td>0,30</td><td>0,0000</td><td>(0,0000 + 0) × 0,30 = 0,0000</td></tr>
+      <tr><td>10</td><td>0,25</td><td>0,1667</td><td>(0,1667 + 0,0000) × 0,25 = 0,0417</td></tr>
+      <tr><td>20</td><td>0,20</td><td>0,4333</td><td>(0,4333 + 0,1667) × 0,20 = 0,1200</td></tr>
+      <tr><td>30</td><td>0,15</td><td>0,7333</td><td>(0,7333 + 0,4333) × 0,15 = 0,1750</td></tr>
+      <tr><td>40</td><td>0,10</td><td>1,0000</td><td>(1,0000 + 0,7333) × 0,10 = 0,1733</td></tr>
+    </tbody>
+    <tfoot><tr><td>&nbsp;</td><td>&nbsp;</td><td>&nbsp;</td><td>0,5100</td></tr></tfoot>
+  </table>
+  </div>
+
+  <p class="eq big">I<sub>G</sub> = 1 − 0,5100 = <strong>0,49</strong></p>
+
+  <h3>Paso 7 · Interpretar, que es donde se ganan los puntos</h3>
+
+  <p>Una respuesta que dice «el índice de Gini es 0,49» está incompleta. Lo que se pide es leerlo. Algo así:</p>
+
+  <div class="ex">
+    <span class="tag">Respuesta modelo</span>
+    <p>El reparto del trabajo no remunerado en este grupo está <strong>fuertemente concentrado</strong>: I<sub>G</sub> = 0,49, muy lejos de 0 y por encima de la mitad del recorrido posible.</p>
+    <p>La concentración se ve sin necesidad del índice al comparar mediana (10 horas) con mediala (30 horas): la mitad de las personas hace 10 horas semanales o menos, pero la mitad de todas las horas la aportan quienes hacen 30 o más.</p>
+    <p>El dato que más empuja el índice hacia arriba es que <strong>el 30&nbsp;% de las personas no dedica ninguna hora</strong>, mientras que el 10&nbsp;% que más dedica aporta el 26,67&nbsp;% del total. Diez personas de cada cien sostienen algo más de la cuarta parte de todo el trabajo no remunerado del grupo.</p>
+    <p>Conviene aclarar que el índice describe el reparto, no lo explica. Para saber <em>por qué</em> se reparte así habría que cruzar estos datos con otras variables —sexo, edad, situación de empleo, presencia de niños o personas dependientes en el hogar—, que este relevamiento no registra.</p>
+  </div>
+
+  <div class="box">
+    <span class="tag">De yapa: los quintiles de este ejercicio</span>
+    <p>Con 20 personas, cada quintil son 4. Ordenando de menor a mayor: Q1 = 0 horas, Q2 = 20, Q3 = 50, Q4 = 90, Q5 = 140. En porcentajes del total: <strong>0&nbsp;% · 6,67&nbsp;% · 16,67&nbsp;% · 30&nbsp;% · 46,67&nbsp;%</strong>.</p>
+    <p>El quintil más alto hace casi la mitad de todo. Y el ratio 20/20 <strong>no se puede calcular</strong>, porque el quintil 1 vale cero: es justo el caso que veíamos en el §&nbsp;7.</p>
+  </div>
+
+  <div class="check">
+    <span class="tag">Pará y pensá</span>
+    <p class="q">Si las 6 personas que hacen 0 horas pasaran a hacer 10, ¿el índice sube o baja? ¿Y qué le pasa al tramo plano de la curva?</p>
+    <details><summary>Ver la respuesta</summary>
+    <p><strong>Baja.</strong> Los ceros son lo que más empuja el índice hacia arriba, y al desaparecer, el reparto se empareja. La cuenta da 0,2917.</p>
+    <p>Y el <strong>tramo plano desaparece</strong>: la curva arranca subiendo desde el origen, porque ahora el primer grupo ya aporta algo. La panza se achica, que es lo mismo que decir que el área A se achica, que es lo mismo que decir que el índice baja. Las tres frases describen el mismo hecho.</p>
+    </details>
+  </div>
+
+  <div class="take">
+    <span class="tag">En una frase</span>
+    <p>El ejercicio no termina con el número: termina cuando el número está dicho en castellano y con sus reservas.</p>
+  </div>
+</section>
+
+<hr class="rule">
+
+<section id="s15">
+  <p class="eyebrow">§ 15</p>
+  <h2>Para tener a mano</h2>
+
+  <h3>Formulario</h3>
+
+  <div class="tw">
+  <table>
+    <caption>Todo el documento, en ocho renglones</caption>
+    <thead><tr><th>Qué</th><th>Fórmula</th><th class="izq">Qué significa</th></tr></thead>
+    <tbody>
+      <tr><td>h<sub>i</sub></td><td>n<sub>i</sub> ⁄ n</td><td class="izq">proporción de la muestra con ese valor</td></tr>
+      <tr><td>F*(x<sub>i</sub>)</td><td>h<sub>i</sub> acumulada</td><td class="izq">proporción de la muestra con valor ≤ x<sub>i</sub></td></tr>
+      <tr><td>media</td><td>Σ x<sub>i</sub>n<sub>i</sub> ⁄ n</td><td class="izq">el total repartido en partes iguales</td></tr>
+      <tr><td>mediana</td><td>mín. x<sub>i</sub> con F*(x<sub>i</sub>) ≥ 0,5</td><td class="izq">parte la muestra en dos mitades</td></tr>
+      <tr><td>t(x<sub>i</sub>)</td><td>x<sub>i</sub>n<sub>i</sub> ⁄ Σ x<sub>i</sub>n<sub>i</sub></td><td class="izq">proporción del total que aporta cada valor</td></tr>
+      <tr><td>T(x<sub>i</sub>)</td><td>t(x<sub>i</sub>) acumulada</td><td class="izq">proporción del total que aportan los ≤ x<sub>i</sub></td></tr>
+      <tr><td>mediala</td><td>mín. x<sub>i</sub> con T(x<sub>i</sub>) ≥ 0,5</td><td class="izq">parte el ingreso total en dos mitades</td></tr>
+      <tr><td>I<sub>G</sub></td><td>1 − Σ (T(x<sub>i</sub>) + T(x<sub>i−1</sub>)) h<sub>i</sub></td><td class="izq">0 = reparto perfecto &nbsp;/&nbsp; 1 = uno se lleva todo</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Errores frecuentes</h3>
+
+  <div class="read">
+    <span class="tag">Revisá esto antes de entregar</span>
+    <ul>
+      <li><strong>Aplicar el tema a una variable que no corresponde.</strong> Si Σ x<sub>i</sub>n<sub>i</sub> no significa nada en el mundo real, no hay concentración que medir.</li>
+      <li><strong>Traducir mal «al menos» y «a lo sumo».</strong> Volvé al diccionario del §&nbsp;0 antes de buscar cualquier número en la tabla.</li>
+      <li><strong>Olvidar que T(x<sub>0</sub>) = 0.</strong> El primer trapecio usa el 0 como base menor.</li>
+      <li><strong>Poner los ejes al revés.</strong> Gente acumulada en el eje horizontal, plata acumulada en el vertical. Si la curva queda <em>arriba</em> de la bisectriz, están invertidos.</li>
+      <li><strong>Confundir t(x<sub>i</sub>) con el ingreso de una persona.</strong> Es el aporte del grupo entero.</li>
+      <li><strong>Redondear a mitad de camino.</strong> Arrastrá decimales y redondeá recién en el resultado final.</li>
+      <li><strong>Leer I<sub>G</sub> como si dijera quién acumula.</strong> No lo dice. Para eso está la tabla.</li>
+    </ul>
+  </div>
+
+  <h3>Glosario</h3>
+
+  <p>Los términos del capítulo, cada uno en una línea, para cuando aparezca uno y no te acuerdes de dónde salió.</p>
+
+  <div class="tw">
+  <table>
+    <caption>De la A a la Z, sin fórmulas</caption>
+    <thead><tr><th>Término</th><th class="izq">Qué es</th></tr></thead>
+    <tbody>
+      <tr><td>Bisectriz</td><td class="izq">La recta que va del origen a la esquina opuesta. Es la curva que tendría un reparto perfecto. También se le dice <em>segmento de perfecta igualdad</em>.</td></tr>
+      <tr><td>Concentración</td><td class="izq">Que un porcentaje de la muestra acumule un porcentaje distinto del total de la variable.</td></tr>
+      <tr><td>Curva de Lorenz</td><td class="izq">El gráfico de T contra F*: porcentaje acumulado del total contra porcentaje acumulado de la gente.</td></tr>
+      <tr><td>Decil</td><td class="izq">Cada una de las diez partes iguales en que se divide la población ordenada. El decil 1 es el 10&nbsp;% de abajo.</td></tr>
+      <tr><td>Dispersión</td><td class="izq">Qué tan desparramados están los datos alrededor del promedio. <strong>No</strong> es lo mismo que concentración.</td></tr>
+      <tr><td>Equidistribución</td><td class="izq">El reparto perfectamente parejo: todos tienen exactamente lo mismo.</td></tr>
+      <tr><td>Frecuencia absoluta</td><td class="izq">Cuántos casos hay con cierto valor. Se anota n<sub>i</sub>.</td></tr>
+      <tr><td>Frecuencia relativa</td><td class="izq">Esa misma cantidad como proporción del total. Se anota h<sub>i</sub>.</td></tr>
+      <tr><td>Índice de Gini</td><td class="izq">El doble del área entre la bisectriz y la curva. Va de 0 a 1: cuanto más alto, más concentración.</td></tr>
+      <tr><td>k</td><td class="izq">La cantidad de filas de la tabla, o sea cuántos valores distintos aparecieron. Es el tope de la sumatoria.</td></tr>
+      <tr><td>Marca de clase</td><td class="izq">El punto medio de un intervalo. Se usa como x<sub>i</sub> cuando los datos vienen agrupados.</td></tr>
+      <tr><td>Media</td><td class="izq">El total repartido en partes iguales entre todos los casos.</td></tr>
+      <tr><td>Mediala</td><td class="izq">El valor que parte el <strong>total de la variable</strong> en dos mitades. Mínimo x<sub>i</sub> con T ≥ 0,5.</td></tr>
+      <tr><td>Mediana</td><td class="izq">El valor que parte la <strong>muestra</strong> en dos mitades. Mínimo x<sub>i</sub> con F* ≥ 0,5.</td></tr>
+      <tr><td>n</td><td class="izq">La cantidad de casos de la muestra. Ojo: no es lo mismo que k.</td></tr>
+      <tr><td>Moda</td><td class="izq">El valor que más se repite. Es la barra más alta del gráfico.</td></tr>
+      <tr><td>Quintil</td><td class="izq">Cada una de las cinco partes iguales en que se divide la población ordenada. El quintil 5 es el 20&nbsp;% de arriba.</td></tr>
+      <tr><td>Ratio 20/20</td><td class="izq">Lo que se lleva el quintil más alto dividido lo que se lleva el más bajo. Con deciles se llama ratio 10/10.</td></tr>
+      <tr><td>Sintético (índice)</td><td class="izq">Que resume toda la distribución en un número. La contracara es que pierde información.</td></tr>
+      <tr><td>Variable aditiva</td><td class="izq">Aquella cuya suma total significa algo real. Es el requisito para poder estudiar concentración.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>Ejercicios</h3>
+
+  <div class="ex">
+    <span class="tag">Ejercicio 1 · cálculo completo</span>
+    <p>Una muestra de 100 trabajadores se clasifica según los años de aporte reconocidos en su empresa actual:</p>
+    <div class="tw">
+    <table>
+      <thead><tr><th>x<sub>i</sub></th><th>2</th><th>4</th><th>6</th><th>8</th></tr></thead>
+      <tbody><tr><td>n<sub>i</sub></td><td>40</td><td>30</td><td>20</td><td>10</td></tr></tbody>
+    </table>
+    </div>
+    <ol>
+      <li>Armá la tabla completa con h<sub>i</sub>, F*, x<sub>i</sub>n<sub>i</sub>, t(x<sub>i</sub>) y T(x<sub>i</sub>).</li>
+      <li>Calculá mediana y mediala.</li>
+      <li>Calculá I<sub>G</sub> y comentá el resultado.</li>
+      <li><em>Punto fino:</em> mediana y mediala te van a dar el mismo valor. ¿Significa eso que no hay concentración? Justificá comparando h<sub>i</sub> contra t(x<sub>i</sub>).</li>
+    </ol>
+    <p style="margin-top:14px;font-size:.9rem;color:var(--ink-3)"><strong>Para controlar.</strong> Total = 400. &nbsp; t = 0,20 &nbsp;0,30 &nbsp;0,30 &nbsp;0,20. &nbsp; T = 0,20 &nbsp;0,50 &nbsp;0,80 &nbsp;1,00. &nbsp; Mediana = 4. &nbsp; Mediala = 4. &nbsp; I<sub>G</sub> = 0,27.</p>
+  </div>
+
+  <div class="ex">
+    <span class="tag">Ejercicio 2 · lectura de curva</span>
+    <p>Dos países publican su curva de Lorenz del ingreso. En el país P, el 40&nbsp;% más pobre acumula el 12&nbsp;% del ingreso. En el país Q, el 40&nbsp;% más pobre acumula el 22&nbsp;%.</p>
+    <ol>
+      <li>¿Alcanza ese dato para afirmar que Q tiene menos concentración que P? Explicá qué información falta.</li>
+      <li>Dibujá dos curvas compatibles con esos datos donde P tenga <em>menor</em> índice de Gini que Q. ¿Qué tuvo que pasar en el tramo alto de la distribución?</li>
+    </ol>
+  </div>
+
+  <div class="ex">
+    <span class="tag">Ejercicio 3 · conceptual</span>
+    <ol>
+      <li>Dos empresas tienen 200 empleados cada una y ambas tienen un índice de Gini de sueldos de 0,15. ¿Podemos afirmar que en las dos se paga parecido? ¿Por qué?</li>
+      <li>Si a todos los empleados de una empresa se les duplica el sueldo, ¿qué le pasa al índice de Gini? Pensalo desde la fórmula de t(x<sub>i</sub>).</li>
+      <li>¿Por qué la Curva de Lorenz nunca puede quedar por encima de la bisectriz?</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <p><strong>Concentración, Curva de Lorenz e Índice de Gini</strong> · Material de estudio para Matemática 1, Facultad de Ciencias Sociales, UdelaR.</p>
+  <p>El ejemplo de las 1000 personas en salarios mínimos, la definición de mediala y la deducción del índice por trapecios siguen la presentación clásica del tema. Las secciones sobre tablas de frecuencias, quintiles, escala de interpretación, datos agrupados y los ejercicios son material complementario.</p>
+  <p>Los datos de desigualdad de Uruguay provienen del Instituto Nacional de Estadística, <em>Indicadores de la distribución del ingreso, año 2025</em>, elaborado a partir de la Encuesta Continua de Hogares. Los datos de los ejercicios son inventados para practicar. Todos los valores numéricos fueron verificados con aritmética exacta.</p>
+</footer>
+
+</div>
+</body>
+</html>
