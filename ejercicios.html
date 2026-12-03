@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Probabilidad en una tabla de contingencia: resolución comentada</title>
+<style>
+  :root{ --tinta:#1c2328; --gris:#59646d; --linea:#d5dbe0; --pet:#1f4e5f; --tinte:#eef3f5; --tinte2:#f7f9fa; --acento:#9a3b2e; --ok:#2f6b4f; --mal:#9a3b2e; }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;background:#fff;color:var(--tinta);font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.7}
+  .hoja{max-width:880px;margin:0 auto;padding:44px 26px 70px}
+  h1,h2,h3,h4,nav,table,.rot,.materia,button,summary,.opc,.fb,.pie,input,label{font-family:"Helvetica Neue",Arial,"Segoe UI",sans-serif}
+  .materia{font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--pet);margin:0 0 8px}
+  h1{font-size:1.9rem;line-height:1.25;margin:0 0 10px}
+  .sub{color:var(--gris);margin:0 0 18px;font-size:1.02rem}
+  hr.f{border:none;border-top:2px solid var(--pet);margin:0 0 26px}
+  nav.toc{border:1px solid var(--linea);padding:14px 20px;margin:0 0 30px;font-size:.92rem;background:var(--tinte2)}
+  nav.toc b{display:block;margin-bottom:6px;color:var(--pet)}
+  nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:30px}
+  @media (max-width:640px){nav.toc ol{columns:1}}
+  nav.toc a{color:var(--tinta);text-decoration:none} nav.toc a:hover{text-decoration:underline}
+  h2{font-size:1.36rem;color:var(--pet);margin:46px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--linea)}
+  h3{font-size:1rem;margin:22px 0 6px;color:var(--gris);text-transform:uppercase;letter-spacing:.05em}
+  p{margin:9px 0}
+  .m{font-style:italic}
+  .c{text-align:center}
+  .enun{margin:14px 0;padding:12px 18px;border:1px solid var(--linea);background:var(--tinte2)}
+  .rot{display:block;font-size:.76rem;letter-spacing:.09em;text-transform:uppercase;font-weight:700;margin-bottom:3px}
+  .enun .rot{color:var(--acento)}
+  .teo{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--pet)}
+  .teo .rot{color:var(--pet)}
+  .obs{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid #b9c2c9;color:#333d44}
+  .obs .rot{color:var(--gris)}
+  .formula{background:var(--tinte);border:1px solid #cfdde3;padding:12px 16px;margin:14px 0;text-align:center;font-size:1.08rem}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25;font-size:.95em}
+  .frac>span:first-child{border-bottom:1.4px solid currentColor;padding:0 4px 1px}
+  .frac>span:last-child{padding:1px 4px 0}
+  table{border-collapse:collapse;margin:14px auto;font-size:.92rem}
+  th,td{border:1px solid #b9c5cc;padding:7px 14px;text-align:center}
+  th{background:var(--tinte);font-weight:600}
+  td.calc{background:#f3e6d3;font-weight:700}
+  td.hl{background:#cfe1e8;font-weight:700}
+  td.hl2{background:#f3e6d3;font-weight:700}
+  table.dist td{text-align:left} table.dist td:first-child{text-align:center;white-space:nowrap}
+  .pie{font-size:.82rem;color:var(--gris);text-align:center;margin-top:2px}
+  /* Pregunta */
+  .preg{border:1px solid var(--linea);margin:18px 0 10px}
+  .preg .cab{padding:14px 18px 6px}
+  .preg .cab .rot{color:var(--acento)}
+  .opc{display:flex;flex-direction:column;gap:6px;padding:4px 18px 12px}
+  .opc button{all:unset;cursor:pointer;border:1px solid var(--linea);background:#fff;padding:8px 12px;font-size:.95rem;display:flex;gap:10px;align-items:flex-start}
+  .opc button:hover{border-color:var(--pet)}
+  .opc button .l{font-weight:700;color:var(--pet);min-width:18px}
+  .opc button.sel-ok{border-color:var(--ok);background:#eaf3ee}
+  .opc button.sel-mal{border-color:var(--mal);background:#f8ecea}
+  .fb{display:none;margin:0 18px 14px;padding:10px 14px;font-size:.93rem;border-left:3px solid var(--gris);background:var(--tinte2)}
+  .fb.ok{display:block;border-color:var(--ok)}
+  .fb.mal{display:block;border-color:var(--mal)}
+  .fb b.t{display:block;margin-bottom:2px}
+  .fb.ok b.t{color:var(--ok)} .fb.mal b.t{color:var(--mal)}
+  details.proc{border:1px solid var(--linea);margin:0 0 10px}
+  details.proc>summary{cursor:pointer;list-style:none;padding:11px 18px;color:var(--pet);font-weight:600;font-size:.95rem;background:var(--tinte2)}
+  details.proc>summary::-webkit-details-marker{display:none}
+  details.proc>summary::before{content:"+  ";font-weight:700}
+  details.proc[open]>summary::before{content:"−  "}
+  details.proc>.cuerpo{padding:6px 22px 16px;border-top:1px solid var(--linea)}
+  .resp{margin:14px 0 4px;padding:8px 12px;border:1.5px solid var(--pet);font-family:"Helvetica Neue",Arial,sans-serif;font-size:.95rem}
+  ol.pasos{padding-left:22px} ol.pasos li{margin:6px 0}
+  /* Tabla interactiva */
+  .tabint input{width:64px;padding:4px;text-align:center;font-size:.95rem;border:1px solid #9fb0b9}
+  .tabint input.ok{background:#eaf3ee;border-color:var(--ok)}
+  .tabint input.mal{background:#f8ecea;border-color:var(--mal)}
+  .btn{cursor:pointer;border:1px solid var(--pet);background:var(--pet);color:#fff;padding:7px 16px;font-size:.9rem}
+  .btn.sec{background:#fff;color:var(--pet)}
+  .acciones{text-align:center;margin:8px 0}
+  #msgTabla{text-align:center;font-family:"Helvetica Neue",Arial,sans-serif;font-size:.92rem;min-height:1.4em}
+  .fig{text-align:center;margin:16px 0}
+  .fig svg{max-width:100%;height:auto}
+  .nota{font-family:"Helvetica Neue",Arial,sans-serif;font-size:.8rem;color:var(--gris);margin-top:40px;border-top:1px solid var(--linea);padding-top:10px}
+  @media (max-width:640px){.hoja{padding:26px 14px 50px} body{font-size:17px} th,td{padding:6px 8px}}
+</style>
+</head>
+<body>
+<div class="hoja">
+
+<p class="materia">Bioestadística · Probabilidad aplicada a datos clínicos</p>
+<h1>Probabilidad en una tabla de contingencia: resolución comentada</h1>
+<p class="sub">Viñeta 1, preguntas 16 a 20: consumo de un refresco con ácido fosfórico y osteoporosis en mujeres mayores de 50 años.</p>
+<hr class="f">
+
+<nav class="toc"><b>Contenido</b>
+<ol>
+  <li><a href="#enun">Enunciado</a></li>
+  <li><a href="#tabla">Completar la tabla</a></li>
+  <li><a href="#p16">Pregunta 16 · Diseño</a></li>
+  <li><a href="#p17">Pregunta 17 · Exposición</a></li>
+  <li><a href="#p18">Pregunta 18 · Complemento</a></li>
+  <li><a href="#p19">Pregunta 19 · Intersección</a></li>
+  <li><a href="#p20">Pregunta 20 · Unión</a></li>
+  <li><a href="#comp">Complemento: odds ratio</a></li>
+  <li><a href="#guia">Guía de lectura</a></li>
+</ol>
+</nav>
+
+<p>Cada pregunta puede responderse haciendo clic en una opción: se indica si es correcta y, si no lo es, de dónde proviene ese valor. Debajo de cada pregunta, el recuadro <b>«Ver fundamento y procedimiento»</b> despliega la explicación completa.</p>
+
+<!-- ===== ENUNCIADO ===== -->
+<h2 id="enun">Enunciado</h2>
+<div class="enun"><span class="rot">Viñeta 1</span>
+Un grupo de investigadores desea evaluar si el consumo de cierto refresco que contiene ácido fosfórico está asociado con el desarrollo de osteoporosis en mujeres. Para aportar evidencia que respalde su hipótesis, realiza un estudio en 360 mujeres de distinto nivel socioeconómico, mayores de 50 años, de las cuales 120 tenían osteoporosis. Se interrogó a las participantes acerca de sus hábitos de consumo del refresco: 150 mujeres contestaron que solían tomar el refresco en cuestión; 100 de ellas tenían osteoporosis.</div>
+
+<!-- ===== TABLA ===== -->
+<h2 id="tabla">Paso previo: completar la tabla de contingencia</h2>
+<p>Todas las preguntas de la viñeta se responden leyendo una misma tabla. Antes de comenzar, complete las casillas vacías con los datos del enunciado y verifique.</p>
+
+<div class="tabint">
+<table>
+  <tr><th rowspan="2">Consumo del refresco</th><th colspan="2">Osteoporosis</th><th rowspan="2">Total</th></tr>
+  <tr><th>Sí</th><th>No</th></tr>
+  <tr><th>Sí</th><td>100</td><td><input id="i_b" inputmode="numeric" aria-label="Consume y no tiene osteoporosis"></td><td>150</td></tr>
+  <tr><th>No</th><td><input id="i_c" inputmode="numeric" aria-label="No consume y tiene osteoporosis"></td><td><input id="i_d" inputmode="numeric" aria-label="No consume y no tiene osteoporosis"></td><td><input id="i_tn" inputmode="numeric" aria-label="Total que no consume"></td></tr>
+  <tr><th>Total</th><td>120</td><td><input id="i_to" inputmode="numeric" aria-label="Total sin osteoporosis"></td><td>360</td></tr>
+</table>
+</div>
+<div class="acciones"><button class="btn" id="bVer">Verificar</button> <button class="btn sec" id="bMos">Mostrar valores</button></div>
+<p id="msgTabla"></p>
+
+<details class="proc"><summary>Ver fundamento y procedimiento</summary><div class="cuerpo">
+<div class="teo"><span class="rot">Fundamento: la tabla de contingencia</span>
+Una <b>tabla de contingencia 2 × 2</b> cruza dos <b>variables dicotómicas</b> (que solo toman dos valores, sí o no) medidas en las mismas personas. Aquí las variables son «consume el refresco» y «tiene osteoporosis».
+<ul>
+  <li>Cada <b>casilla interior</b> cuenta cuántas personas presentan una combinación determinada; por ejemplo, la casilla superior izquierda cuenta a las mujeres que consumen el refresco <b>y</b> tienen osteoporosis.</li>
+  <li>Los <b>totales marginales</b> (última fila y última columna) suman las casillas de cada fila y de cada columna.</li>
+  <li>El ángulo inferior derecho es el <b>total general</b>, <span class="m">N</span>.</li>
+</ul>
+En epidemiología, las casillas interiores se nombran con letras. Es la misma notación de la fórmula del riesgo relativo de la ayuda memoria:</div>
+<table>
+  <tr><th></th><th>Evento sí</th><th>Evento no</th><th>Total</th></tr>
+  <tr><th>Expuestos</th><td><span class="m">a</span></td><td><span class="m">b</span></td><td><span class="m">a</span> + <span class="m">b</span></td></tr>
+  <tr><th>No expuestos</th><td><span class="m">c</span></td><td><span class="m">d</span></td><td><span class="m">c</span> + <span class="m">d</span></td></tr>
+  <tr><th>Total</th><td><span class="m">a</span> + <span class="m">c</span></td><td><span class="m">b</span> + <span class="m">d</span></td><td><span class="m">N</span></td></tr>
+</table>
+
+<h3>Procedimiento</h3>
+<p>Los datos del enunciado son: <span class="m">N</span> = 360; 120 con osteoporosis (total de la columna «Sí»); 150 consumidoras (total de la fila «Sí»); 100 consumidoras con osteoporosis (casilla <span class="m">a</span>). Las casillas restantes se obtienen <b>restando</b>, porque en cada fila y en cada columna las partes suman el total:</p>
+<ol class="pasos">
+  <li><span class="m">b</span>: consumen y no tienen osteoporosis = 150 − 100 = <b>50</b>.</li>
+  <li><span class="m">c</span>: no consumen y tienen osteoporosis = 120 − 100 = <b>20</b>.</li>
+  <li>Total de no consumidoras = 360 − 150 = <b>210</b>.</li>
+  <li><span class="m">d</span>: no consumen y no tienen osteoporosis = 210 − 20 = <b>190</b>.</li>
+  <li>Total sin osteoporosis = 360 − 120 = <b>240</b>. Comprobación: 50 + 190 = 240.</li>
+</ol>
+<table>
+  <tr><th rowspan="2">Consumo del refresco</th><th colspan="2">Osteoporosis</th><th rowspan="2">Total</th></tr>
+  <tr><th>Sí</th><th>No</th></tr>
+  <tr><th>Sí</th><td>100</td><td class="calc">50</td><td>150</td></tr>
+  <tr><th>No</th><td class="calc">20</td><td class="calc">190</td><td class="calc">210</td></tr>
+  <tr><th>Total</th><td>120</td><td class="calc">240</td><td>360</td></tr>
+</table>
+<p class="pie">En color, los valores calculados.</p>
+<div class="obs"><span class="rot">Control</span>Las cuatro casillas interiores deben sumar el total general: 100 + 50 + 20 + 190 = 360. Conviene hacer este control antes de responder cualquier pregunta.</div>
+</div></details>
+
+<!-- ===== P16 ===== -->
+<h2 id="p16">Pregunta 16. Diseño del estudio</h2>
+<div class="preg" data-ok="c">
+  <div class="cab"><span class="rot">Pregunta 16</span>¿Cómo clasifica el diseño de este estudio?</div>
+  <div class="opc">
+    <button data-k="a"><span class="l">a)</span>Estudio transversal</button>
+    <button data-k="b"><span class="l">b)</span>Ensayo clínico aleatorizado</button>
+    <button data-k="c"><span class="l">c)</span>Estudio de casos y controles</button>
+    <button data-k="d"><span class="l">d)</span>Estudio de cohorte prospectiva</button>
+  </div>
+  <div class="fb"></div>
+  <script type="application/json">{
+    "a":"Un estudio transversal toma una muestra sin seleccionar por enfermedad y mide exposición y evento en un mismo momento. Aquí, en cambio, el grupo se arma con un número fijado de mujeres con y sin osteoporosis, y la exposición se pregunta hacia el pasado («solían tomar»).",
+    "b":"En un ensayo clínico el investigador asigna la exposición por sorteo. Aquí nadie asignó el consumo del refresco: solo se preguntó por él.",
+    "c":"Correcto. Se parte de mujeres con el evento (casos) y sin el evento (controles), y se indaga la exposición previa.",
+    "d":"Una cohorte parte de personas sin el evento y las sigue en el tiempo para ver quiénes lo desarrollan. Aquí 120 mujeres ya tenían osteoporosis al iniciar el estudio y no hay seguimiento."
+  }</script>
+</div>
+<details class="proc"><summary>Ver fundamento y procedimiento</summary><div class="cuerpo">
+<div class="teo"><span class="rot">Fundamento: diseños de investigación clínica</span>
+Para clasificar un diseño conviene hacerse tres preguntas, en este orden:
+<ol>
+  <li>¿El investigador <b>asigna</b> la exposición? Si la asigna, el estudio es <b>experimental</b>; si solo la registra, es <b>observacional</b>.</li>
+  <li>En un estudio observacional, ¿se parte de la <b>exposición</b> o del <b>evento</b>?</li>
+  <li>¿Hay <b>seguimiento en el tiempo</b> o todo se mide en un único momento?</li>
+</ol></div>
+<table class="dist">
+  <tr><th>Diseño</th><th>Cómo se construye</th><th>Dirección</th></tr>
+  <tr><td>Ensayo clínico aleatorizado</td><td>El investigador asigna la exposición por sorteo y observa el resultado.</td><td>Exposición → evento</td></tr>
+  <tr><td>Cohorte</td><td>Se parte de personas sin el evento, clasificadas por su exposición, y se las sigue en el tiempo.</td><td>Exposición → evento</td></tr>
+  <tr><td>Casos y controles</td><td>Se reúnen personas con el evento (casos) y sin el evento (controles), y se indaga su exposición pasada.</td><td>Evento → exposición</td></tr>
+  <tr><td>Transversal</td><td>Se mide exposición y evento en un mismo momento, en una muestra no seleccionada por ninguna de las dos variables.</td><td>Simultánea</td></tr>
+</table>
+
+<h3>Procedimiento</h3>
+<ol class="pasos">
+  <li><b>¿Se asignó la exposición?</b> No: a las mujeres se les <b>preguntó</b> si solían tomar el refresco. El estudio es observacional y se descarta el ensayo clínico.</li>
+  <li><b>¿Desde dónde se parte?</b> El grupo incluye 120 mujeres que <b>ya tienen</b> osteoporosis y 240 que no la tienen. La proporción exacta, un caso por cada dos controles, indica que los grupos se formaron según el diagnóstico. Se parte, por lo tanto, del evento.</li>
+  <li><b>¿Cómo se obtiene la exposición?</b> Por interrogatorio sobre un hábito pasado («solían tomar»): la información va del evento hacia la exposición previa, en forma <b>retrospectiva</b>.</li>
+  <li>Partir del evento e indagar la exposición pasada es lo que define al <b>estudio de casos y controles</b>.</li>
+</ol>
+<div class="resp">Respuesta: <b>c) Estudio de casos y controles.</b></div>
+<div class="obs"><span class="rot">Consecuencia práctica</span>Como el investigador fija cuántos casos incluye, la proporción de enfermas en la muestra (120/360) <b>no es la prevalencia</b> de osteoporosis en la población. Por eso, en este diseño no se calculan prevalencias ni riesgos, sino el <b>odds ratio</b> (ver la sección de complemento).</div>
+</div></details>
+
+<!-- ===== P17 ===== -->
+<h2 id="p17">Pregunta 17. Exposición de interés</h2>
+<div class="preg" data-ok="e">
+  <div class="cab"><span class="rot">Pregunta 17</span>En este estudio, ¿cuál es la exposición de interés?</div>
+  <div class="opc">
+    <button data-k="a"><span class="l">a)</span>Sexo</button>
+    <button data-k="b"><span class="l">b)</span>Edad</button>
+    <button data-k="c"><span class="l">c)</span>Nivel socioeconómico</button>
+    <button data-k="d"><span class="l">d)</span>Diagnóstico de osteoporosis</button>
+    <button data-k="e"><span class="l">e)</span>Consumo de refresco con ácido fosfórico</button>
+  </div>
+  <div class="fb"></div>
+  <script type="application/json">{
+    "a":"Todas las participantes son mujeres: el sexo no varía en la muestra. Es un criterio de inclusión, no una exposición que se compare.",
+    "b":"Todas son mayores de 50 años: la edad es un criterio de inclusión, no la variable cuya asociación se estudia.",
+    "c":"El nivel socioeconómico solo describe la diversidad de la muestra; la hipótesis no trata sobre él.",
+    "d":"La osteoporosis es el evento o desenlace: lo que se quiere explicar, no lo que lo explica.",
+    "e":"Correcto. La hipótesis es que el consumo del refresco se asocia con la osteoporosis: el consumo es la exposición."
+  }</script>
+</div>
+<details class="proc"><summary>Ver fundamento y procedimiento</summary><div class="cuerpo">
+<div class="teo"><span class="rot">Fundamento: exposición y evento</span>
+En un estudio de asociación intervienen dos variables principales:
+<ul>
+  <li>La <b>exposición</b> (factor de riesgo o de protección): la característica que se sospecha que <b>favorece o previene</b> el evento. Por ejemplo, fumar, un fármaco o un hábito alimentario.</li>
+  <li>El <b>evento</b> (desenlace): la enfermedad o resultado que se quiere explicar.</li>
+</ul>
+La hipótesis se enuncia habitualmente como «la exposición X está asociada con el evento Y». Las características que son iguales para todos los participantes (porque así se eligió la muestra) son <b>criterios de inclusión</b>.</div>
+<h3>Procedimiento</h3>
+<ol class="pasos">
+  <li>Identificar la hipótesis en el enunciado: «el consumo de cierto refresco que contiene ácido fosfórico está asociado con el desarrollo de osteoporosis».</li>
+  <li>El término que aparece después de «asociado con» es el <b>evento</b>: la osteoporosis. Se descarta la opción d.</li>
+  <li>El término que se postula como causa es la <b>exposición</b>: el consumo del refresco.</li>
+  <li>Sexo (todas mujeres) y edad (todas mayores de 50 años) definen a quiénes se estudia; el nivel socioeconómico solo describe la muestra.</li>
+</ol>
+<div class="resp">Respuesta: <b>e) Consumo de refresco con ácido fosfórico.</b></div>
+<div class="obs"><span class="rot">Relación con la tabla</span>Por convención, la exposición se ubica en las <b>filas</b> (consume / no consume) y el evento en las <b>columnas</b> (osteoporosis sí / no), tal como en la tabla de la viñeta.</div>
+</div></details>
+
+<!-- ===== P18 ===== -->
+<h2 id="p18">Pregunta 18. Probabilidad de no consumir el refresco</h2>
+<div class="preg" data-ok="d">
+  <div class="cab"><span class="rot">Pregunta 18</span>¿Cuál es la probabilidad de que una mujer tomada al azar entre las participantes no tuviera el hábito de consumir el refresco estudiado?</div>
+  <div class="opc">
+    <button data-k="a"><span class="l">a)</span>0,278</button>
+    <button data-k="b"><span class="l">b)</span>0,333</button>
+    <button data-k="c"><span class="l">c)</span>0,417</button>
+    <button data-k="d"><span class="l">d)</span>0,583</button>
+    <button data-k="e"><span class="l">e)</span>0,667</button>
+  </div>
+  <div class="fb"></div>
+  <script type="application/json">{
+    "a":"0,278 = 100/360: es la probabilidad de consumir y tener osteoporosis (casilla a), no la de no consumir.",
+    "b":"0,333 = 120/360: es la probabilidad de tener osteoporosis. Se leyó la variable equivocada (columna en lugar de fila).",
+    "c":"0,417 = 150/360: es la probabilidad de <b>sí</b> consumir. Faltó tomar el complemento.",
+    "d":"Correcto. 210/360 = 0,583, o bien 1 − 150/360.",
+    "e":"0,667 = 240/360: es la probabilidad de no tener osteoporosis, no la de no consumir."
+  }</script>
+</div>
+<details class="proc"><summary>Ver fundamento y procedimiento</summary><div class="cuerpo">
+<div class="teo"><span class="rot">Fundamento: probabilidad como proporción</span>
+Elegir una persona <b>al azar</b> significa que todas tienen la misma posibilidad de ser elegidas. En ese caso, la probabilidad de que la persona elegida tenga una característica <span class="m">A</span> es la proporción del grupo que la tiene:</div>
+<div class="formula"><span class="m">P</span>(<span class="m">A</span>) = <span class="frac"><span>número de personas con la característica <span class="m">A</span></span><span>número total de personas del grupo</span></span></div>
+<div class="teo"><span class="rot">Fundamento: complemento</span>
+El suceso «no <span class="m">A</span>» se llama <b>complemento</b> de <span class="m">A</span> y se escribe <span class="m">A</span><sup>c</sup>. Toda persona cumple <span class="m">A</span> o no la cumple, y ambas posibilidades juntas suman la probabilidad total, que es 1:</div>
+<div class="formula"><span class="m">P</span>(<span class="m">A</span><sup>c</sup>) = 1 − <span class="m">P</span>(<span class="m">A</span>)</div>
+
+<h3>Procedimiento</h3>
+<ol class="pasos">
+  <li><b>Definir el suceso.</b> Sea <span class="m">R</span> = «la mujer consume el refresco». Se pide <span class="m">P</span>(<span class="m">R</span><sup>c</sup>).</li>
+  <li><b>Identificar el grupo de referencia.</b> La pregunta dice «entre las participantes» y no impone ninguna condición adicional: el denominador es el total, 360.</li>
+  <li><b>Ubicar el dato en la tabla.</b> Las no consumidoras están en la fila «No», cuyo total es 210:</li>
+</ol>
+<table>
+  <tr><th></th><th>Osteoporosis sí</th><th>Osteoporosis no</th><th>Total</th></tr>
+  <tr><th>Consume</th><td>100</td><td>50</td><td>150</td></tr>
+  <tr><th>No consume</th><td>20</td><td>190</td><td class="hl">210</td></tr>
+  <tr><th>Total</th><td>120</td><td>240</td><td class="hl">360</td></tr>
+</table>
+<p class="c"><span class="m">P</span>(<span class="m">R</span><sup>c</sup>) = <span class="frac"><span>210</span><span>360</span></span> = 0,5833…</p>
+<p><b>Verificación por complemento:</b> <span class="m">P</span>(<span class="m">R</span>) = 150/360 = 0,4167, así que <span class="m">P</span>(<span class="m">R</span><sup>c</sup>) = 1 − 0,4167 = 0,5833.</p>
+<div class="resp">Respuesta: <b>d) 0,583.</b> Algo más de la mitad de las participantes no consumía el refresco.</div>
+</div></details>
+
+<!-- ===== P19 ===== -->
+<h2 id="p19">Pregunta 19. Probabilidad de una intersección</h2>
+<div class="preg" data-ok="a">
+  <div class="cab"><span class="rot">Pregunta 19</span>¿Cuál es la probabilidad de que una mujer tomada al azar entre las participantes tenga osteoporosis <b>y</b> no tuviera el hábito de consumir el refresco estudiado?</div>
+  <div class="opc">
+    <button data-k="a"><span class="l">a)</span>0,056</button>
+    <button data-k="b"><span class="l">b)</span>0,167</button>
+    <button data-k="c"><span class="l">c)</span>0,194</button>
+    <button data-k="d"><span class="l">d)</span>0,277</button>
+    <button data-k="e"><span class="l">e)</span>0,527</button>
+  </div>
+  <div class="fb"></div>
+  <script type="application/json">{
+    "a":"Correcto. Es la casilla c sobre el total: 20/360 = 0,056.",
+    "b":"0,167 = 20/120: es la proporción de no consumidoras <b>entre</b> las que tienen osteoporosis. Es una probabilidad condicionada, P(no consume | osteoporosis), no una intersección. El denominador debía ser 360.",
+    "c":"0,194 = 70/360: suma las casillas b y c (mujeres que cumplen exactamente una de las condiciones).",
+    "d":"0,277 = 100/360: es la casilla a (consume y tiene osteoporosis).",
+    "e":"0,527 = 190/360: es la casilla d (no consume y no tiene osteoporosis)."
+  }</script>
+</div>
+<details class="proc"><summary>Ver fundamento y procedimiento</summary><div class="cuerpo">
+<div class="teo"><span class="rot">Fundamento: intersección</span>
+La conjunción «<b>y</b>» corresponde a la <b>intersección</b> de dos sucesos, <span class="m">A</span> ∩ <span class="m">B</span>: la persona debe cumplir <b>ambas</b> condiciones a la vez. En una tabla de contingencia, la intersección de una fila con una columna es <b>una sola casilla interior</b>, y su probabilidad se obtiene dividiéndola entre el total general:</div>
+<div class="formula"><span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) = <span class="frac"><span>casilla donde se cruzan <span class="m">A</span> y <span class="m">B</span></span><span><span class="m">N</span></span></span></div>
+
+<h3>Procedimiento</h3>
+<ol class="pasos">
+  <li><b>Definir los sucesos.</b> <span class="m">O</span> = «tiene osteoporosis»; <span class="m">R</span><sup>c</sup> = «no consume el refresco». Se pide <span class="m">P</span>(<span class="m">O</span> ∩ <span class="m">R</span><sup>c</sup>).</li>
+  <li><b>Ubicar la casilla.</b> Fila «No consume», columna «Osteoporosis sí»: casilla <span class="m">c</span> = 20.</li>
+  <li><b>Grupo de referencia.</b> Se elige una mujer al azar entre todas, sin condición previa: el denominador es 360.</li>
+</ol>
+<table>
+  <tr><th></th><th>Osteoporosis sí</th><th>Osteoporosis no</th><th>Total</th></tr>
+  <tr><th>Consume</th><td>100</td><td>50</td><td>150</td></tr>
+  <tr><th>No consume</th><td class="hl">20</td><td>190</td><td>210</td></tr>
+  <tr><th>Total</th><td>120</td><td>240</td><td class="hl">360</td></tr>
+</table>
+<p class="c"><span class="m">P</span>(<span class="m">O</span> ∩ <span class="m">R</span><sup>c</sup>) = <span class="frac"><span>20</span><span>360</span></span> = 0,0556</p>
+<div class="resp">Respuesta: <b>a) 0,056.</b> Alrededor del 5,6&nbsp;% de las participantes tiene osteoporosis y no consume el refresco.</div>
+
+<div class="obs"><span class="rot">Intersección y probabilidad condicionada: la diferencia clave</span>
+Las dos usan la misma casilla (20), pero cambian el denominador:
+<ul>
+  <li><b>Intersección</b>, <span class="m">P</span>(<span class="m">O</span> ∩ <span class="m">R</span><sup>c</sup>) = 20/<b>360</b> = 0,056. Pregunta: de todas las participantes, ¿qué proporción tiene osteoporosis y no consume?</li>
+  <li><b>Condicionada</b>, <span class="m">P</span>(<span class="m">R</span><sup>c</sup> | <span class="m">O</span>) = 20/<b>120</b> = 0,167. Pregunta: entre las que tienen osteoporosis, ¿qué proporción no consume?</li>
+</ul>
+En la condicionada, el denominador es el subgrupo que cumple la condición. Las expresiones «entre las que…», «si…» o «dado que…» indican una probabilidad condicionada; la conjunción «y» indica una intersección.</div>
+</div></details>
+
+<!-- ===== P20 ===== -->
+<h2 id="p20">Pregunta 20. Probabilidad de una unión</h2>
+<div class="preg" data-ok="e">
+  <div class="cab"><span class="rot">Pregunta 20</span>¿Cuál es la probabilidad de que una mujer tomada al azar entre las participantes tenga osteoporosis <b>o</b> tuviera el hábito de consumir el refresco estudiado?</div>
+  <div class="opc">
+    <button data-k="a"><span class="l">a)</span>0,139</button>
+    <button data-k="b"><span class="l">b)</span>0,194</button>
+    <button data-k="c"><span class="l">c)</span>0,278</button>
+    <button data-k="d"><span class="l">d)</span>0,389</button>
+    <button data-k="e"><span class="l">e)</span>0,472</button>
+  </div>
+  <div class="fb"></div>
+  <script type="application/json">{
+    "a":"0,139 = 50/360: corresponde a una sola casilla (b). La unión abarca tres casillas.",
+    "b":"0,194 = 70/360: son las mujeres que cumplen <b>exactamente</b> una condición (50 + 20). La unión también incluye a las que cumplen ambas.",
+    "c":"0,278 = 100/360: es la intersección («y»), no la unión («o»).",
+    "d":"0,389 = 140/360 no corresponde a la unión: no suma correctamente las casillas que cumplen al menos una condición.",
+    "e":"Correcto. (120 + 150 − 100)/360 = 170/360 = 0,472."
+  }</script>
+</div>
+<details class="proc"><summary>Ver fundamento y procedimiento</summary><div class="cuerpo">
+<div class="teo"><span class="rot">Fundamento: unión y regla general de la suma</span>
+La conjunción «<b>o</b>» corresponde a la <b>unión</b>, <span class="m">A</span> ∪ <span class="m">B</span>: se cumple <b>al menos una</b> de las condiciones (solo una, solo la otra o ambas). Si los sucesos pueden ocurrir juntos, al sumar <span class="m">P</span>(<span class="m">A</span>) y <span class="m">P</span>(<span class="m">B</span>) las personas que cumplen ambas quedan contadas dos veces; por eso se resta una vez la intersección:</div>
+<div class="formula"><span class="m">P</span>(<span class="m">A</span> ∪ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span>) − <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>)</div>
+
+<div class="fig">
+<svg viewBox="0 0 520 220" width="470" aria-label="Diagrama de Venn">
+  <g font-family="Helvetica Neue, Arial" font-size="15" fill="#1c2328">
+    <rect x="10" y="10" width="500" height="200" fill="#fff" stroke="#1f4e5f" stroke-width="1.4"/>
+    <clipPath id="cO"><circle cx="205" cy="105" r="80"/></clipPath>
+    <circle cx="205" cy="105" r="80" fill="#dfe9ed"/>
+    <circle cx="315" cy="105" r="80" fill="#dfe9ed"/>
+    <circle cx="315" cy="105" r="80" fill="#d9c1a3" clip-path="url(#cO)"/>
+    <circle cx="205" cy="105" r="80" fill="none" stroke="#1f4e5f" stroke-width="1.4"/>
+    <circle cx="315" cy="105" r="80" fill="none" stroke="#1f4e5f" stroke-width="1.4"/>
+    <text x="150" y="38" text-anchor="middle" font-size="13">Osteoporosis (120)</text>
+    <text x="370" y="38" text-anchor="middle" font-size="13">Consume (150)</text>
+    <text x="165" y="112" text-anchor="middle" font-weight="700">20</text>
+    <text x="260" y="112" text-anchor="middle" font-weight="700">100</text>
+    <text x="355" y="112" text-anchor="middle" font-weight="700">50</text>
+    <text x="470" y="195" text-anchor="middle" font-weight="700">190</text>
+    <text x="30" y="200" font-style="italic" font-size="13">N = 360</text>
+  </g>
+</svg>
+<p class="pie">La unión es todo lo que está dentro de los círculos: 20 + 100 + 50 = 170 mujeres. Fuera de ambos quedan 190.</p>
+</div>
+
+<h3>Procedimiento</h3>
+<ol class="pasos">
+  <li><b>Definir los sucesos.</b> <span class="m">O</span> = «tiene osteoporosis»; <span class="m">R</span> = «consume el refresco». Se pide <span class="m">P</span>(<span class="m">O</span> ∪ <span class="m">R</span>).</li>
+  <li><b>Probabilidades necesarias.</b> <span class="m">P</span>(<span class="m">O</span>) = 120/360; <span class="m">P</span>(<span class="m">R</span>) = 150/360; <span class="m">P</span>(<span class="m">O</span> ∩ <span class="m">R</span>) = 100/360 (casilla <span class="m">a</span>).</li>
+  <li><b>Aplicar la regla general de la suma:</b>
+  <p class="c"><span class="m">P</span>(<span class="m">O</span> ∪ <span class="m">R</span>) = <span class="frac"><span>120</span><span>360</span></span> + <span class="frac"><span>150</span><span>360</span></span> − <span class="frac"><span>100</span><span>360</span></span> = <span class="frac"><span>170</span><span>360</span></span> = 0,4722</p></li>
+</ol>
+<table>
+  <tr><th></th><th>Osteoporosis sí</th><th>Osteoporosis no</th><th>Total</th></tr>
+  <tr><th>Consume</th><td class="hl">100</td><td class="hl">50</td><td>150</td></tr>
+  <tr><th>No consume</th><td class="hl">20</td><td>190</td><td>210</td></tr>
+  <tr><th>Total</th><td>120</td><td>240</td><td>360</td></tr>
+</table>
+<p><b>Verificación contando casillas:</b> cumplen al menos una condición las casillas <span class="m">a</span>, <span class="m">b</span> y <span class="m">c</span>, resaltadas: 100 + 50 + 20 = 170.</p>
+<p><b>Verificación por complemento:</b> «al menos una» es lo contrario de «ninguna», que es la casilla <span class="m">d</span> = 190. Entonces 1 − 190/360 = 170/360.</p>
+<div class="resp">Respuesta: <b>e) 0,472.</b> Casi la mitad de las participantes tiene osteoporosis, consume el refresco o ambas cosas.</div>
+<div class="obs"><span class="rot">El error más frecuente</span>Sumar 120 + 150 sin restar la intersección da 270/360 = 0,75. El resultado es incorrecto porque las 100 mujeres que cumplen ambas condiciones se cuentan dos veces. Este valor ni siquiera figura entre las opciones, pero es el error que conviene evitar.</div>
+</div></details>
+
+<!-- ===== COMPLEMENTO ===== -->
+<h2 id="comp">Complemento: qué puede estimarse en este diseño</h2>
+<p>Este apartado no corresponde a ninguna pregunta de la viñeta, pero ayuda a entender por qué las preguntas se limitan a probabilidades dentro de la muestra.</p>
+<details class="proc"><summary>Ver fundamento y cálculo del odds ratio</summary><div class="cuerpo">
+<div class="teo"><span class="rot">Fundamento</span>
+En un estudio de casos y controles, la proporción de enfermos de la muestra la decide el investigador (aquí, un tercio). Por eso <b>no es válido</b> calcular a partir de esta tabla:
+<ul>
+  <li>la <b>prevalencia</b> de osteoporosis (120/360 no representa a la población);</li>
+  <li>el <b>riesgo relativo</b> de la ayuda memoria, <span class="m">RR</span> = [<span class="m">a</span>/(<span class="m">a</span>+<span class="m">b</span>)] / [<span class="m">c</span>/(<span class="m">c</span>+<span class="m">d</span>)], que requiere un diseño de cohorte.</li>
+</ul>
+La medida de asociación propia de este diseño es el <b>odds ratio</b> (<span class="m">OR</span>, razón de odds).</div>
+<div class="teo"><span class="rot">Qué es un odds</span>
+El <b>odds</b> de un suceso es el cociente entre las veces que ocurre y las veces que no ocurre. Entre los casos, el odds de haber consumido el refresco es 100/20 = 5: cinco consumidoras por cada no consumidora. Entre los controles es 50/190 ≈ 0,26.</div>
+<div class="formula"><span class="m">OR</span> = <span class="frac"><span>odds de exposición en los casos</span><span>odds de exposición en los controles</span></span> = <span class="frac"><span><span class="m">a</span> · <span class="m">d</span></span><span><span class="m">b</span> · <span class="m">c</span></span></span> = <span class="frac"><span>100 · 190</span><span>50 · 20</span></span> = 19</div>
+<p><b>Interpretación.</b> El odds de haber consumido el refresco es 19 veces mayor en las mujeres con osteoporosis que en las mujeres sin osteoporosis. Un <span class="m">OR</span> = 1 indica ausencia de asociación; un valor tan alejado de 1 indica una asociación fuerte en la muestra, que luego debe evaluarse con métodos de inferencia y analizando posibles factores de confusión.</p>
+</div></details>
+
+<!-- ===== GUIA ===== -->
+<h2 id="guia">Guía para leer las preguntas de probabilidad</h2>
+<table class="dist" style="width:100%">
+  <tr><th>Expresión en el enunciado</th><th>Operación</th><th>Cómo se calcula en la tabla</th></tr>
+  <tr><td>«no…»</td><td>Complemento</td><td>1 − probabilidad del suceso, o el total de la fila/columna opuesta sobre <span class="m">N</span>.</td></tr>
+  <tr><td>«… y …»</td><td>Intersección</td><td>Una sola casilla interior sobre <span class="m">N</span>.</td></tr>
+  <tr><td>«… o …»</td><td>Unión</td><td>Suma de las casillas que cumplen al menos una condición, sobre <span class="m">N</span>; equivale a <span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span>) − <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>).</td></tr>
+  <tr><td>«entre las que…», «si…», «dado que…»</td><td>Condicionada</td><td>Casilla sobre el total del subgrupo que cumple la condición (total de fila o de columna).</td></tr>
+</table>
+
+<h2>Resumen de respuestas</h2>
+<table class="dist" style="width:100%">
+  <tr><th>Pregunta</th><th>Respuesta</th><th>Cálculo o criterio</th></tr>
+  <tr><td>16</td><td>c) Casos y controles</td><td>Se parte del evento y se indaga la exposición pasada.</td></tr>
+  <tr><td>17</td><td>e) Consumo del refresco</td><td>Es la variable que se postula como causa.</td></tr>
+  <tr><td>18</td><td>d) 0,583</td><td>210/360 = 1 − 150/360</td></tr>
+  <tr><td>19</td><td>a) 0,056</td><td>20/360</td></tr>
+  <tr><td>20</td><td>e) 0,472</td><td>(120 + 150 − 100)/360 = 170/360</td></tr>
+</table>
+
+<p class="nota">Material de estudio. Los cálculos se basan en los datos de la viñeta.</p>
+</div>
+
+<script>
+(function(){
+  // Preguntas con opciones
+  document.querySelectorAll('.preg').forEach(function(pq){
+    var ok=pq.getAttribute('data-ok');
+    var fbs=JSON.parse(pq.querySelector('script[type="application/json"]').textContent);
+    var fb=pq.querySelector('.fb');
+    pq.querySelectorAll('.opc button').forEach(function(b){
+      b.addEventListener('click',function(){
+        pq.querySelectorAll('.opc button').forEach(function(x){x.classList.remove('sel-ok','sel-mal');});
+        var k=b.getAttribute('data-k'), bien=(k===ok);
+        b.classList.add(bien?'sel-ok':'sel-mal');
+        fb.className='fb '+(bien?'ok':'mal');
+        fb.innerHTML='<b class="t">'+(bien?'Respuesta correcta':'Respuesta incorrecta')+'</b>'+fbs[k];
+      });
+    });
+  });
+  // Tabla interactiva
+  var sol={i_b:50,i_c:20,i_d:190,i_tn:210,i_to:240};
+  var msg=document.getElementById('msgTabla');
+  document.getElementById('bVer').addEventListener('click',function(){
+    var bien=0,tot=0;
+    Object.keys(sol).forEach(function(id){
+      var el=document.getElementById(id); tot++;
+      var v=parseInt(el.value,10);
+      el.classList.remove('ok','mal');
+      if(v===sol[id]){el.classList.add('ok');bien++;} else {el.classList.add('mal');}
+    });
+    msg.textContent = bien===tot ? 'Todas las casillas son correctas. Control: 100 + 50 + 20 + 190 = 360.' : 'Casillas correctas: '+bien+' de '+tot+'. Recuerde que en cada fila y en cada columna las partes suman el total.';
+  });
+  document.getElementById('bMos').addEventListener('click',function(){
+    Object.keys(sol).forEach(function(id){var el=document.getElementById(id); el.value=sol[id]; el.classList.remove('mal'); el.classList.add('ok');});
+    msg.textContent='Valores completados.';
+  });
+})();
+</script>
+</body>
+</html>
