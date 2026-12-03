@@ -6,25 +6,28 @@
 <title>Probabilidad: nociones básicas, probabilidad condicionada y teorema de Bayes</title>
 <style>
   :root{
-    --tinta:#1c2328; --gris:#59646d; --linea:#d5dbe0; --petroleo:#1f4e5f; --tinte:#eef3f5; --tinte2:#f7f9fa; --acento:#9a3b2e;
+    --tinta:#1c2328; --gris:#59646d; --linea:#d5dbe0; --petroleo:#1f4e5f; --tinte:#eef3f5; --tinte2:#f7f9fa; --acento:#9a3b2e; --arena:#f6ead8;
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{margin:0;background:#fff;color:var(--tinta);font-family:Georgia,"Times New Roman",serif;font-size:18px;line-height:1.7}
   .hoja{max-width:860px;margin:0 auto;padding:44px 26px 70px}
-  h1,h2,h3,h4,.sans,nav,table,.calc,summary,.rotulo{font-family:"Helvetica Neue",Arial,"Segoe UI",sans-serif}
+  h1,h2,h3,h4,.sans,nav,table,.calc,summary,.rotulo,button,.leyenda,.pie,.nota{font-family:"Helvetica Neue",Arial,"Segoe UI",sans-serif}
   .materia{font-size:.82rem;letter-spacing:.12em;text-transform:uppercase;color:var(--petroleo);margin:0 0 8px}
-  h1{font-size:1.95rem;line-height:1.25;margin:0 0 10px;color:var(--tinta);font-weight:700}
+  h1{font-size:1.95rem;line-height:1.25;margin:0 0 10px;font-weight:700}
   .sub{color:var(--gris);margin:0 0 18px;font-size:1.02rem}
-  hr.fina{border:none;border-top:2px solid var(--petroleo);margin:0 0 26px}
-  nav.toc{border:1px solid var(--linea);padding:14px 20px;margin:0 0 34px;font-size:.92rem;background:var(--tinte2)}
+  hr.fina{border:none;border-top:2px solid var(--petroleo);margin:0 0 24px}
+  .guia{border:1px solid var(--linea);background:var(--tinte2);padding:12px 18px;margin:0 0 22px;font-size:.95rem}
+  .guia b{color:var(--petroleo)}
+  nav.toc{border:1px solid var(--linea);padding:14px 20px;margin:0 0 34px;font-size:.92rem}
   nav.toc b{display:block;margin-bottom:6px;color:var(--petroleo)}
   nav.toc ol{margin:0;padding-left:20px;columns:2;column-gap:30px}
-  @media (max-width:640px){nav.toc ol{columns:1}}
   nav.toc a{color:var(--tinta);text-decoration:none} nav.toc a:hover{text-decoration:underline}
-  h2{font-size:1.38rem;color:var(--petroleo);margin:44px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--linea)}
-  h3{font-size:1.08rem;margin:26px 0 6px;color:var(--tinta)}
+  h2{font-size:1.38rem;color:var(--petroleo);margin:48px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--linea)}
+  h3{font-size:1.08rem;margin:28px 0 6px}
   p{margin:9px 0}
+  ul{margin:8px 0;padding-left:22px} li{margin:4px 0}
+  i{font-style:italic}
   .def{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid var(--petroleo)}
   .def .rotulo{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--petroleo);font-weight:700}
   .formula{background:var(--tinte);border:1px solid #cfdde3;padding:14px 18px;margin:16px 0;text-align:center;font-size:1.1rem}
@@ -33,116 +36,180 @@
   .vineta .rotulo{display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acento);font-weight:700;margin-bottom:2px}
   .obs{margin:14px 0;padding:2px 0 2px 16px;border-left:3px solid #b9c2c9;color:#333d44}
   .obs .rotulo{display:block;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gris);font-weight:700}
-  .m{font-style:italic}
   .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 3px;line-height:1.25;font-size:.95em}
   .frac>span:first-child{border-bottom:1.4px solid currentColor;padding:0 4px 1px}
   .frac>span:last-child{padding:1px 4px 0}
   .centro{text-align:center}
+  .desplazable{overflow-x:auto;margin:10px 0}
   table{border-collapse:collapse;margin:14px auto;font-size:.92rem}
   th,td{border:1px solid var(--linea);padding:7px 14px;text-align:center}
   th{background:var(--tinte);font-weight:600}
-  td.hl,th.hl{background:#f6ead8}
+  td.hl,th.hl{background:var(--arena)}
+  table.pertenencia td,table.pertenencia th{padding:5px 10px;min-width:48px}
+  table.pertenencia th:first-child,table.pertenencia td:first-child{text-align:left;min-width:170px}
+  table.pertenencia td.si{color:var(--petroleo);font-weight:700;font-size:1.1rem}
+  table.pertenencia td.no{color:#a9b3ba}
+  table.izq td{text-align:left}
+  svg.dado{display:block;margin:0 auto}
   .fig{text-align:center;margin:18px 0}
   .fig svg{max-width:100%;height:auto}
-  .pie{font-family:"Helvetica Neue",Arial,sans-serif;font-size:.82rem;color:var(--gris);margin-top:4px}
+  .pie{font-size:.82rem;color:var(--gris);margin-top:4px}
+  .leyenda{display:flex;flex-wrap:wrap;gap:6px 22px;justify-content:center;font-size:.85rem;margin:8px 0 2px}
+  .leyenda .c{display:inline-block;width:13px;height:13px;margin-right:6px;vertical-align:-2px}
+  .lista-escala{font-size:.95rem;margin:4px auto 0;max-width:640px;text-align:left;list-style:none;padding-left:0}
   .dos{display:grid;grid-template-columns:1fr 1fr;gap:12px 26px;margin:10px 0}
-  @media (max-width:640px){.dos{grid-template-columns:1fr} .hoja{padding:28px 16px 50px} body{font-size:17px}}
   .dos div{padding:8px 0;border-bottom:1px solid var(--linea)}
+  .control{margin:18px 0;border:1px dashed #b4c3ca;padding:10px 18px}
+  .control .rotulo{display:block;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--petroleo);font-weight:700}
+  .control summary{cursor:pointer;list-style:none;color:var(--petroleo);font-size:.9rem;font-weight:600;margin-top:6px}
+  .control summary::-webkit-details-marker{display:none}
+  .control summary::before{content:"+ ";font-weight:700}
+  .control details[open] summary::before{content:"− "}
+  .control .resp{border-top:1px solid var(--linea);margin-top:8px;padding-top:6px}
   .ej{border:1px solid var(--linea);margin:20px 0}
   .ej .enun{padding:14px 18px 6px}
   .ej .enun .num{font-family:"Helvetica Neue",Arial,sans-serif;font-weight:700;color:var(--petroleo)}
   .ej summary{cursor:pointer;list-style:none;padding:8px 18px 12px;color:var(--petroleo);font-size:.9rem;font-weight:600}
   .ej summary::-webkit-details-marker{display:none}
   .ej summary::before{content:"+ ";font-weight:700}
-  .ej details[open] summary::before{content:"− ";}
+  .ej details[open] summary::before{content:"− "}
   .ej .sol{border-top:1px solid var(--linea);background:var(--tinte2);padding:12px 20px 16px}
-  .ej .sol h4{font-size:.86rem;letter-spacing:.06em;text-transform:uppercase;color:var(--petroleo);margin:14px 0 4px}
+  .ej .sol h4{font-size:.98rem;color:var(--petroleo);margin:18px 0 4px;font-weight:700}
   .ej .sol h4:first-child{margin-top:4px}
   .res{font-weight:700;border-bottom:2px solid var(--petroleo)}
+  button.todas{font-size:.88rem;font-weight:600;color:var(--petroleo);background:#fff;border:1px solid var(--petroleo);padding:7px 14px;cursor:pointer;margin:4px 0 6px}
+  button.todas:hover{background:var(--tinte)}
   .calc{border:1px solid #cfdde3;background:var(--tinte2);padding:18px 20px;margin:16px 0;font-size:.95rem}
   .calc label{display:block;margin-top:12px;font-weight:600}
   .calc .val{float:right;color:var(--petroleo)}
   .calc input[type=range]{width:100%;accent-color:#1f4e5f}
   .salida{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
-  @media (max-width:640px){.salida{grid-template-columns:1fr}}
   .salida div{background:#fff;border:1px solid var(--linea);padding:10px;text-align:center}
   .salida b{display:block;font-size:1.45rem;color:var(--petroleo)}
   .barra{height:18px;display:flex;border:1px solid var(--linea);margin:10px 0 4px}
   .barra span{display:block;height:100%}
-  .resumen td{text-align:left}
-  .nota{font-family:"Helvetica Neue",Arial,sans-serif;font-size:.8rem;color:var(--gris);margin-top:40px;border-top:1px solid var(--linea);padding-top:10px}
-  @media print{.ej{break-inside:avoid} .calc{display:none}}
+  table.vocab{font-family:Georgia,"Times New Roman",serif;font-size:.95rem}
+  table.vocab th{font-family:"Helvetica Neue",Arial,sans-serif}
+  table.vocab td:first-child b{font-family:"Helvetica Neue",Arial,sans-serif;color:var(--petroleo);font-size:.9rem;white-space:nowrap}
+  .nota{font-size:.8rem;color:var(--gris);margin-top:40px;border-top:1px solid var(--linea);padding-top:10px}
+  @media (max-width:640px){
+    body{font-size:17px} .hoja{padding:28px 16px 50px}
+    nav.toc ol{columns:1} .dos{grid-template-columns:1fr} .salida{grid-template-columns:1fr}
+    .fig{overflow-x:auto} .fig svg.ancha{min-width:560px}
+    table.pertenencia td,table.pertenencia th{padding:4px;min-width:0}
+    table.pertenencia th:first-child,table.pertenencia td:first-child{min-width:0;font-size:.78rem}
+    table.pertenencia svg.dado{width:24px;height:24px}
+  }
+  @page{margin:16mm 15mm}
+  @media print{
+    body{font-size:11.5pt} .hoja{max-width:none;padding:0}
+    .calc,button.todas,summary{display:none}
+    .ej,.vineta,.fig,.formula,table,.control,.def,.obs{break-inside:avoid}
+    h2,h3,h4{break-after:avoid}
+    a{color:inherit;text-decoration:none}
+  }
 </style>
 </head>
 <body>
 <div class="hoja">
 
-<p class="materia">Bioestadística · Probabilidad</p>
+<p class="materia">Bioestadística&nbsp;· Probabilidad</p>
 <h1>Probabilidad: nociones básicas, probabilidad condicionada y teorema de Bayes</h1>
-<p class="sub">Definiciones, propiedades fundamentales y aplicaciones a situaciones clínicas, con ejercicios resueltos.</p>
+<p class="sub">Definiciones, propiedades y ejemplos resueltos paso a paso: primero con dados y monedas, después con datos del área de la salud.</p>
 <hr class="fina">
+
+<div class="guia"><b>Organización del material.</b> Cada sección presenta primero las definiciones, luego un ejemplo simple con un dado o una moneda y, por último, una aplicación a datos de salud. Varias secciones terminan con una pregunta de control, con la respuesta oculta. Los ejercicios de la sección 9 tienen la solución desarrollada paso a paso; se recomienda intentar resolverlos antes de consultarla.</div>
 
 <nav class="toc"><b>Contenido</b>
 <ol>
   <li><a href="#s1">Nociones básicas</a></li>
   <li><a href="#s2">Cálculo de una probabilidad</a></li>
-  <li><a href="#s3">Propiedades fundamentales</a></li>
+  <li><a href="#s3">Operaciones y propiedades</a></li>
   <li><a href="#s4">Tablas de contingencia</a></li>
   <li><a href="#s5">Probabilidad condicionada</a></li>
   <li><a href="#s6">Independencia</a></li>
   <li><a href="#s7">Probabilidad total</a></li>
   <li><a href="#s8">Teorema de Bayes</a></li>
   <li><a href="#s9">Ejercicios resueltos</a></li>
-  <li><a href="#s10">Resumen de fórmulas</a></li>
+  <li><a href="#s10">Resumen y vocabulario</a></li>
 </ol>
 </nav>
 
 <!-- ============ 1 ============ -->
 <h2 id="s1">1. Nociones básicas</h2>
 
-<div class="def"><span class="rotulo">Experimento aleatorio</span>Situación cuyo resultado no puede predecirse con certeza, aunque se conozcan todos los resultados posibles. Por ejemplo: seleccionar al azar un paciente de una sala, determinar el grupo sanguíneo de un donante o registrar si un paciente presenta un efecto adverso a un fármaco.</div>
+<div class="def"><span class="rotulo">Experimento aleatorio</span>Situación cuyo resultado no puede predecirse con certeza, aunque se conozcan todos los resultados posibles. Por ejemplo: tirar un dado, lanzar una moneda o elegir al azar a una persona de un grupo y preguntarle si fuma.</div>
 
-<div class="def"><span class="rotulo">Espacio muestral (Ω)</span>Conjunto de todos los resultados posibles del experimento.</div>
+<div class="def"><span class="rotulo">Espacio muestral (Ω)</span>Conjunto de todos los resultados posibles del experimento. Se representa con la letra griega Ω (omega).</div>
 
-<div class="def"><span class="rotulo">Suceso</span>Cualquier subconjunto del espacio muestral. Se designa con letras mayúsculas (<span class="m">A</span>, <span class="m">B</span>, <span class="m">E</span>…). Se dice que el suceso ocurre cuando el resultado del experimento pertenece a ese subconjunto.</div>
+<div class="def"><span class="rotulo">Suceso</span>Cualquier subconjunto del espacio muestral, es decir, cualquier grupo de resultados posibles. Se designa con una letra mayúscula (<i>A</i>, <i>B</i>, <i>C</i>…). Se dice que el suceso <b>ocurre</b> cuando el resultado obtenido pertenece a ese grupo.</div>
 
-<div class="vineta"><span class="rotulo">Ejemplo</span>Se selecciona al azar un donante en un banco de sangre y se determina su grupo ABO.<br>
-Espacio muestral: <span class="m">Ω</span> = {O, A, B, AB}.<br>
-Suceso <span class="m">D</span> = «el donante es dador universal de glóbulos rojos» = {O}.<br>
-Suceso <span class="m">R</span> = «los glóbulos rojos del donante presentan el antígeno A» = {A, AB}.</div>
+<div class="vineta"><span class="rotulo">Ejemplo: un dado</span>Experimento: tirar un dado común y anotar el número que sale.<br>
+Espacio muestral: <i>Ω</i>&nbsp;= {1,&nbsp;2,&nbsp;3,&nbsp;4,&nbsp;5,&nbsp;6}.<br>
+Suceso <i>A</i>&nbsp;= «sale un número par»&nbsp;= {2,&nbsp;4,&nbsp;6}.<br>
+Suceso <i>B</i>&nbsp;= «sale un número mayor que 3»&nbsp;= {4,&nbsp;5,&nbsp;6}.
+<div class="desplazable">
+<table class="pertenencia">
+  <tr><th>Resultado</th><th><svg class="dado" viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="cara 1 de un dado"><g opacity="1.0"><rect x="3.0" y="3.0" width="34.0" height="34.0" rx="6.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="20.0" cy="20.0" r="3.1" fill="#1c2328"/></g></svg></th><th><svg class="dado" viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="cara 2 de un dado"><g opacity="1.0"><rect x="3.0" y="3.0" width="34.0" height="34.0" rx="6.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="27.8" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="12.2" cy="27.8" r="3.1" fill="#1c2328"/></g></svg></th><th><svg class="dado" viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="cara 3 de un dado"><g opacity="1.0"><rect x="3.0" y="3.0" width="34.0" height="34.0" rx="6.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="27.8" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="20.0" cy="20.0" r="3.1" fill="#1c2328"/><circle cx="12.2" cy="27.8" r="3.1" fill="#1c2328"/></g></svg></th><th><svg class="dado" viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="cara 4 de un dado"><g opacity="1.0"><rect x="3.0" y="3.0" width="34.0" height="34.0" rx="6.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="12.2" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="27.8" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="12.2" cy="27.8" r="3.1" fill="#1c2328"/><circle cx="27.8" cy="27.8" r="3.1" fill="#1c2328"/></g></svg></th><th><svg class="dado" viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="cara 5 de un dado"><g opacity="1.0"><rect x="3.0" y="3.0" width="34.0" height="34.0" rx="6.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="12.2" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="27.8" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="20.0" cy="20.0" r="3.1" fill="#1c2328"/><circle cx="12.2" cy="27.8" r="3.1" fill="#1c2328"/><circle cx="27.8" cy="27.8" r="3.1" fill="#1c2328"/></g></svg></th><th><svg class="dado" viewBox="0 0 40 40" width="34" height="34" role="img" aria-label="cara 6 de un dado"><g opacity="1.0"><rect x="3.0" y="3.0" width="34.0" height="34.0" rx="6.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="12.2" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="27.8" cy="12.2" r="3.1" fill="#1c2328"/><circle cx="12.2" cy="20.0" r="3.1" fill="#1c2328"/><circle cx="27.8" cy="20.0" r="3.1" fill="#1c2328"/><circle cx="12.2" cy="27.8" r="3.1" fill="#1c2328"/><circle cx="27.8" cy="27.8" r="3.1" fill="#1c2328"/></g></svg></th></tr>
+  <tr><td>¿Ocurre <i>A</i>? (par)</td><td class="no">—</td><td class="si">✓</td><td class="no">—</td><td class="si">✓</td><td class="no">—</td><td class="si">✓</td></tr>
+  <tr><td>¿Ocurre <i>B</i>? (mayor que 3)</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="si">✓</td><td class="si">✓</td><td class="si">✓</td></tr>
+</table>
+</div>
+Si sale el 4 o el 6, ocurren <i>A</i> y <i>B</i> a la vez. Si sale el 2, ocurre <i>A</i> pero no <i>B</i>; si sale el 5, ocurre <i>B</i> pero no <i>A</i>. Si sale el 1 o el 3, no ocurre ninguno de los dos.</div>
 
-<div class="def"><span class="rotulo">Probabilidad</span>Número comprendido entre 0 y 1 que cuantifica la posibilidad de que ocurra un suceso. Se escribe <span class="m">P</span>(<span class="m">A</span>). Puede expresarse en porcentaje: 0,25 equivale a 25&nbsp;%. Un suceso de probabilidad 0 es imposible; uno de probabilidad 1 es seguro.</div>
+<div class="vineta"><span class="rotulo">Ejemplo: una persona elegida al azar</span>Experimento: elegir al azar a una persona de un grupo y preguntarle si fuma.<br>
+Espacio muestral: <i>Ω</i>&nbsp;= {fuma,&nbsp;no fuma}.<br>
+Muchos problemas de salud tienen esta forma, con dos resultados posibles: tener o no una enfermedad, obtener un resultado positivo o negativo en un análisis, estar o no vacunado.</div>
+
+<div class="def"><span class="rotulo">Probabilidad</span>Número entre 0 y 1 que mide qué tan posible es que ocurra un suceso. Se escribe <i>P</i>(<i>A</i>) y se lee «probabilidad de <i>A</i>». También se expresa en porcentaje: 0,25 equivale a 25&nbsp;%. Un suceso con probabilidad 0 es imposible; uno con probabilidad 1 es seguro.</div>
+
+<div class="fig">
+<svg class="ancha" viewBox="0 0 700 132" width="660" role="img" aria-label="Escala de probabilidad de 0 a 1"><defs><linearGradient id="gEsc" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="#eef3f5"/><stop offset="1" stop-color="#1f4e5f"/></linearGradient></defs><g font-family="Helvetica Neue, Arial, sans-serif" fill="#1c2328"><rect x="50" y="62" width="600" height="12" rx="6" fill="url(#gEsc)" stroke="#b9c6cd"/><line x1="50" y1="76" x2="50" y2="83" stroke="#59646d" stroke-width="1.2"/><text x="50" y="99" text-anchor="middle" font-size="15">0</text><line x1="200.0" y1="76" x2="200.0" y2="83" stroke="#59646d" stroke-width="1.2"/><text x="200.0" y="99" text-anchor="middle" font-size="15">0,25</text><line x1="350.0" y1="76" x2="350.0" y2="83" stroke="#59646d" stroke-width="1.2"/><text x="350.0" y="99" text-anchor="middle" font-size="15">0,5</text><line x1="500.0" y1="76" x2="500.0" y2="83" stroke="#59646d" stroke-width="1.2"/><text x="500.0" y="99" text-anchor="middle" font-size="15">0,75</text><line x1="650" y1="76" x2="650" y2="83" stroke="#59646d" stroke-width="1.2"/><text x="650" y="99" text-anchor="middle" font-size="15">1</text><text x="50" y="120" text-anchor="middle" font-size="14" fill="#59646d">imposible</text><text x="350.0" y="120" text-anchor="middle" font-size="14" fill="#59646d">tan probable como improbable</text><text x="650" y="120" text-anchor="middle" font-size="14" fill="#59646d">seguro</text><path d="M43.0,44 L57.0,44 L50.0,57 Z" fill="#9a3b2e"/><text x="50.0" y="37" text-anchor="middle" font-size="16" font-weight="700" fill="#9a3b2e">a</text><path d="M143.0,44 L157.0,44 L150.0,57 Z" fill="#9a3b2e"/><text x="150.0" y="37" text-anchor="middle" font-size="16" font-weight="700" fill="#9a3b2e">b</text><path d="M343.0,44 L357.0,44 L350.0,57 Z" fill="#9a3b2e"/><text x="350.0" y="37" text-anchor="middle" font-size="16" font-weight="700" fill="#9a3b2e">c</text><path d="M643.0,44 L657.0,44 L650.0,57 Z" fill="#9a3b2e"/><text x="650.0" y="37" text-anchor="middle" font-size="16" font-weight="700" fill="#9a3b2e">d</text></g></svg>
+<ul class="lista-escala">
+  <li><b>a)</b> Que salga un 7 al tirar un dado: imposible, <i>P</i>&nbsp;= 0.</li>
+  <li><b>b)</b> Que salga un 6: <i>P</i>&nbsp;= 1/6&nbsp;≈ 0,17.</li>
+  <li><b>c)</b> Que salga cara al lanzar una moneda: <i>P</i>&nbsp;= 1/2&nbsp;= 0,5.</li>
+  <li><b>d)</b> Que salga un número del 1 al 6: seguro, <i>P</i>&nbsp;= 1.</li>
+</ul>
+</div>
 
 <!-- ============ 2 ============ -->
 <h2 id="s2">2. Cálculo de una probabilidad</h2>
 
 <h3>2.1 Regla de Laplace</h3>
-<p>Se aplica cuando todos los resultados del espacio muestral son igualmente posibles.</p>
+<p>Se aplica cuando todos los resultados del espacio muestral tienen la misma posibilidad de ocurrir, como las seis caras de un dado bien equilibrado.</p>
 <div class="formula"><span class="rotulo">Regla de Laplace</span>
-<span class="m">P</span>(<span class="m">A</span>) = <span class="frac"><span>número de casos favorables a <span class="m">A</span></span><span>número de casos posibles</span></span></div>
-<div class="vineta"><span class="rotulo">Ejemplo</span>En una sala de medicina interna hay 20 pacientes internados, de los cuales 5 son diabéticos. Si se selecciona un paciente al azar, la probabilidad de que sea diabético es
-<span class="m">P</span>(<span class="m">D</span>) = <span class="frac"><span>5</span><span>20</span></span> = 0,25.</div>
+<i>P</i>(<i>A</i>)&nbsp;= <span class="frac"><span>número de casos favorables a <i>A</i></span><span>número de casos posibles</span></span></div>
+<div class="vineta"><span class="rotulo">Ejemplo: un dado</span>Para <i>A</i>&nbsp;= «sale un número par» hay 3 casos favorables (2, 4 y 6) entre 6 posibles:
+<p class="centro"><i>P</i>(<i>A</i>)&nbsp;= <span class="frac"><span>3</span><span>6</span></span>&nbsp;= 0,5 &nbsp;&nbsp;&nbsp; y, del mismo modo, &nbsp;&nbsp;<i>P</i>(sale un 5)&nbsp;= <span class="frac"><span>1</span><span>6</span></span>&nbsp;≈ 0,17</p></div>
+<p><b>Elegir «al azar»</b> significa que todas las personas (o todos los objetos) tienen la misma posibilidad de ser elegidas. Por eso, cuando se elige una persona al azar de un grupo, también se puede aplicar la regla de Laplace: se cuentan personas.</p>
+<div class="vineta"><span class="rotulo">Aplicación</span>En un grupo de 20 personas internadas en un hospital, 5 tienen diabetes. Si se elige una persona al azar, la probabilidad de que tenga diabetes es
+<p class="centro"><i>P</i>(<i>D</i>)&nbsp;= <span class="frac"><span>5</span><span>20</span></span>&nbsp;= 0,25&nbsp;= 25&nbsp;%</p></div>
 
 <h3>2.2 Frecuencia relativa</h3>
-<p>En medicina rara vez los resultados son igualmente posibles. La probabilidad se estima a partir de la proporción observada en un grupo numeroso de personas.</p>
+<p>En muchas situaciones los resultados no son igualmente posibles: para una persona, tener presión alta y no tenerla no son igual de probables. En esos casos la probabilidad se estima observando un grupo grande:</p>
 <div class="formula"><span class="rotulo">Estimación por frecuencia relativa</span>
-<span class="m">P</span>(<span class="m">A</span>) ≈ <span class="frac"><span>número de veces que se observó <span class="m">A</span></span><span>número total de observaciones</span></span></div>
-<div class="vineta"><span class="rotulo">Ejemplo</span>En un relevamiento de 2000 adultos, 160 presentan hipertensión arterial. La probabilidad de que un adulto de esa población, seleccionado al azar, sea hipertenso se estima en <span class="frac"><span>160</span><span>2000</span></span> = 0,08 = 8&nbsp;%.</div>
-<div class="obs"><span class="rotulo">Observación</span>Esa proporción es la <b>prevalencia</b> de hipertensión en la población estudiada. La prevalencia de una enfermedad es la probabilidad de que una persona seleccionada al azar de la población la padezca.</div>
+<i>P</i>(<i>A</i>)&nbsp;≈ <span class="frac"><span>número de veces que se observó <i>A</i></span><span>número total de observaciones</span></span></div>
+<div class="vineta"><span class="rotulo">Aplicación</span>En un relevamiento de 2000 adultos, 160 tienen hipertensión arterial (presión alta). La probabilidad de que un adulto de esa población, elegido al azar, sea hipertenso se estima en
+<p class="centro"><span class="frac"><span>160</span><span>2000</span></span>&nbsp;= 0,08&nbsp;= 8&nbsp;%</p></div>
+<div class="obs"><span class="rotulo">Prevalencia</span>La proporción de personas de una población que tiene una enfermedad se llama <b>prevalencia</b>. Es, por lo tanto, la probabilidad de que una persona elegida al azar de esa población tenga la enfermedad. En el ejemplo, la prevalencia de hipertensión es del 8&nbsp;%.</div>
+
+<div class="control"><span class="rotulo">Pregunta de control</span>Una caja contiene 10 bolillas: 7 blancas y 3 negras. Se saca una al azar. ¿Cuál es la probabilidad de que sea negra? ¿Y de que no sea negra?
+<details><summary>Ver respuesta</summary><div class="resp"><i>P</i>(negra)&nbsp;= 3/10&nbsp;= 0,3 y <i>P</i>(no negra)&nbsp;= 7/10&nbsp;= 0,7. Las dos probabilidades suman 1: este hecho, que vale siempre, es la propiedad del complemento de la sección siguiente.</div></details></div>
 
 <!-- ============ 3 ============ -->
-<h2 id="s3">3. Propiedades fundamentales</h2>
+<h2 id="s3">3. Operaciones y propiedades</h2>
 
 <h3>3.1 Operaciones con sucesos</h3>
 <div class="dos">
-  <div><b class="sans">Unión, <span class="m">A</span> ∪ <span class="m">B</span>:</b> ocurre <span class="m">A</span> o ocurre <span class="m">B</span> (o ambos).</div>
-  <div><b class="sans">Intersección, <span class="m">A</span> ∩ <span class="m">B</span>:</b> ocurren <span class="m">A</span> y <span class="m">B</span> simultáneamente.</div>
-  <div><b class="sans">Complemento, <span class="m">A</span><sup>c</sup>:</b> no ocurre <span class="m">A</span>.</div>
-  <div><b class="sans">Sucesos incompatibles:</b> no pueden ocurrir simultáneamente, <span class="m">A</span> ∩ <span class="m">B</span> = ∅.</div>
+  <div><b class="sans">Unión, <i>A</i>&nbsp;∪&nbsp;<i>B</i></b> («<i>A</i> o <i>B</i>»): ocurre si ocurre <i>A</i>, si ocurre <i>B</i> o si ocurren ambos. Es decir, ocurre al menos uno de los dos.</div>
+  <div><b class="sans">Intersección, <i>A</i>&nbsp;∩&nbsp;<i>B</i></b> («<i>A</i> y <i>B</i>»): ocurre si ocurren <i>A</i> y <i>B</i> a la vez.</div>
+  <div><b class="sans">Complemento, <i>A</i><sup>c</sup></b> («no <i>A</i>»): ocurre si no ocurre <i>A</i>. Reúne los resultados que no están en <i>A</i>.</div>
+  <div><b class="sans">Sucesos incompatibles:</b> no pueden ocurrir a la vez porque no tienen resultados en común: <i>A</i>&nbsp;∩&nbsp;<i>B</i>&nbsp;= ∅ (∅ es el conjunto vacío).</div>
 </div>
 
 <div class="fig">
-<svg viewBox="0 0 690 200" width="660" aria-label="Diagramas de Venn">
+<svg viewBox="0 0 690 200" width="660" role="img" aria-label="Diagramas de Venn del complemento, la intersección y los sucesos incompatibles">
   <g font-family="Helvetica Neue, Arial" font-size="15" fill="#1c2328">
     <rect x="10" y="20" width="210" height="140" fill="#dbe6ea" stroke="#1f4e5f" stroke-width="1.5"/>
     <circle cx="115" cy="90" r="45" fill="#fff" stroke="#1f4e5f" stroke-width="1.5"/>
@@ -167,357 +234,480 @@ Suceso <span class="m">R</span> = «los glóbulos rojos del donante presentan el
 </svg>
 </div>
 
+<div class="vineta"><span class="rotulo">Ejemplo: un dado</span>Con <i>A</i>&nbsp;= «sale par»&nbsp;= {2,&nbsp;4,&nbsp;6} y <i>B</i>&nbsp;= «sale mayor que 3»&nbsp;= {4,&nbsp;5,&nbsp;6}:
+<ul>
+  <li><i>A</i>&nbsp;∪&nbsp;<i>B</i>&nbsp;= {2,&nbsp;4,&nbsp;5,&nbsp;6}: sale un número par, o mayor que 3, o las dos cosas.</li>
+  <li><i>A</i>&nbsp;∩&nbsp;<i>B</i>&nbsp;= {4,&nbsp;6}: sale un número que es par y mayor que 3 a la vez.</li>
+  <li><i>A</i><sup>c</sup>&nbsp;= {1,&nbsp;3,&nbsp;5}: no sale par, es decir, sale impar.</li>
+  <li>Si <i>C</i>&nbsp;= «sale un 1»&nbsp;= {1}, los sucesos <i>A</i> y <i>C</i> son incompatibles: ningún resultado es a la vez par e igual a 1, así que <i>A</i>&nbsp;∩&nbsp;<i>C</i>&nbsp;= ∅.</li>
+</ul>
+<div class="fig"><svg viewBox="0 0 520 270" width="500" role="img" aria-label="Diagrama de Venn de los sucesos A y B con los resultados del dado"><g font-family="Helvetica Neue, Arial, sans-serif" fill="#1c2328"><rect x="10" y="10" width="500" height="250" fill="#fff" stroke="#1f4e5f" stroke-width="1.5"/><circle cx="205" cy="140" r="100" fill="#dbe6ea" fill-opacity="0.85"/><circle cx="315" cy="140" r="100" fill="#ecdcc7" fill-opacity="0.75"/><circle cx="205" cy="140" r="100" fill="none" stroke="#1f4e5f" stroke-width="1.5"/><circle cx="315" cy="140" r="100" fill="none" stroke="#1f4e5f" stroke-width="1.5"/><text x="125" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4e5f">A: sale par</text><text x="400" y="33" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4e5f">B: sale mayor que 3</text><text x="24" y="250" font-size="17" font-style="italic">Ω</text><g opacity="1.0"><rect x="132.0" y="122.0" width="36.0" height="36.0" rx="6.5" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="158.3" cy="131.7" r="3.2" fill="#1c2328"/><circle cx="141.7" cy="148.3" r="3.2" fill="#1c2328"/></g><g opacity="1.0"><rect x="242.0" y="94.0" width="36.0" height="36.0" rx="6.5" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="251.7" cy="103.7" r="3.2" fill="#1c2328"/><circle cx="268.3" cy="103.7" r="3.2" fill="#1c2328"/><circle cx="251.7" cy="120.3" r="3.2" fill="#1c2328"/><circle cx="268.3" cy="120.3" r="3.2" fill="#1c2328"/></g><g opacity="1.0"><rect x="242.0" y="150.0" width="36.0" height="36.0" rx="6.5" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="251.7" cy="159.7" r="3.2" fill="#1c2328"/><circle cx="268.3" cy="159.7" r="3.2" fill="#1c2328"/><circle cx="251.7" cy="168.0" r="3.2" fill="#1c2328"/><circle cx="268.3" cy="168.0" r="3.2" fill="#1c2328"/><circle cx="251.7" cy="176.3" r="3.2" fill="#1c2328"/><circle cx="268.3" cy="176.3" r="3.2" fill="#1c2328"/></g><g opacity="1.0"><rect x="352.0" y="122.0" width="36.0" height="36.0" rx="6.5" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="361.7" cy="131.7" r="3.2" fill="#1c2328"/><circle cx="378.3" cy="131.7" r="3.2" fill="#1c2328"/><circle cx="370.0" cy="140.0" r="3.2" fill="#1c2328"/><circle cx="361.7" cy="148.3" r="3.2" fill="#1c2328"/><circle cx="378.3" cy="148.3" r="3.2" fill="#1c2328"/></g><g opacity="1.0"><rect x="42.0" y="54.0" width="36.0" height="36.0" rx="6.5" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="60.0" cy="72.0" r="3.2" fill="#1c2328"/></g><g opacity="1.0"><rect x="442.0" y="202.0" width="36.0" height="36.0" rx="6.5" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="468.3" cy="211.7" r="3.2" fill="#1c2328"/><circle cx="460.0" cy="220.0" r="3.2" fill="#1c2328"/><circle cx="451.7" cy="228.3" r="3.2" fill="#1c2328"/></g></g></svg>
+<div class="pie">Cada cara del dado está en la zona que le corresponde. En la zona común de los dos círculos, <i>A</i>&nbsp;∩&nbsp;<i>B</i>, están el 4 y el 6. El 1 y el 3 quedan fuera de ambos.</div></div></div>
+
+<p>En los enunciados, cada operación aparece con palabras características:</p>
+<table class="izq">
+  <tr><th>Expresión en el enunciado</th><th>Operación</th><th>Se escribe</th></tr>
+  <tr><td>«no…», «no ocurre…»</td><td>complemento</td><td><i>A</i><sup>c</sup></td></tr>
+  <tr><td>«… o …», «al menos uno»</td><td>unión</td><td><i>A</i>&nbsp;∪&nbsp;<i>B</i></td></tr>
+  <tr><td>«… y …», «ambos», «a la vez»</td><td>intersección</td><td><i>A</i>&nbsp;∩&nbsp;<i>B</i></td></tr>
+  <tr><td>«ninguno de los dos»</td><td>complemento de la unión</td><td>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)<sup>c</sup></td></tr>
+</table>
+
 <h3>3.2 Propiedades</h3>
 <div class="dos">
-  <div><b class="sans">P1.</b> 0 ≤ <span class="m">P</span>(<span class="m">A</span>) ≤ 1 para todo suceso <span class="m">A</span>.</div>
-  <div><b class="sans">P2.</b> <span class="m">P</span>(<span class="m">Ω</span>) = 1 y <span class="m">P</span>(∅) = 0.</div>
-  <div><b class="sans">P3. Complemento.</b> <span class="m">P</span>(<span class="m">A</span><sup>c</sup>) = 1 − <span class="m">P</span>(<span class="m">A</span>).</div>
-  <div><b class="sans">P4. Suma para incompatibles.</b> Si <span class="m">A</span> ∩ <span class="m">B</span> = ∅, <span class="m">P</span>(<span class="m">A</span> ∪ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span>).</div>
+  <div><b class="sans">P1.</b> 0&nbsp;≤&nbsp;<i>P</i>(<i>A</i>)&nbsp;≤&nbsp;1 para todo suceso <i>A</i>.</div>
+  <div><b class="sans">P2.</b> <i>P</i>(<i>Ω</i>)&nbsp;= 1 y <i>P</i>(∅)&nbsp;= 0: algún resultado siempre ocurre.</div>
+  <div><b class="sans">P3. Complemento.</b> <i>P</i>(<i>A</i><sup>c</sup>)&nbsp;= 1&nbsp;− <i>P</i>(<i>A</i>).</div>
+  <div><b class="sans">P4. Suma para sucesos incompatibles.</b> Si <i>A</i>&nbsp;∩&nbsp;<i>B</i>&nbsp;= ∅, entonces <i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>)&nbsp;+ <i>P</i>(<i>B</i>).</div>
 </div>
 <div class="formula"><span class="rotulo">P5. Regla general de la suma</span>
-<span class="m">P</span>(<span class="m">A</span> ∪ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span>) − <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>)</div>
-<p>Se resta la intersección porque, al sumar <span class="m">P</span>(<span class="m">A</span>) y <span class="m">P</span>(<span class="m">B</span>), los casos que pertenecen a ambos sucesos se cuentan dos veces.</p>
+<i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>)&nbsp;+ <i>P</i>(<i>B</i>)&nbsp;− <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)</div>
+<p>Se resta la intersección porque, al sumar <i>P</i>(<i>A</i>) y <i>P</i>(<i>B</i>), los resultados que pertenecen a los dos sucesos se cuentan dos veces.</p>
 
-<div class="vineta"><span class="rotulo">Aplicación</span>En una población, la distribución de grupos sanguíneos es: O 45&nbsp;%, A 40&nbsp;%, B 11&nbsp;% y AB 4&nbsp;%.<br>
-• Probabilidad de no pertenecer al grupo O (complemento): 1 − 0,45 = 0,55.<br>
-• Probabilidad de pertenecer al grupo A o al grupo B (incompatibles, porque nadie tiene dos grupos): 0,40 + 0,11 = 0,51.</div>
-<div class="vineta"><span class="rotulo">Aplicación</span>En una cohorte de adultos, el 30&nbsp;% es hipertenso, el 20&nbsp;% es diabético y el 10&nbsp;% presenta ambas patologías. La probabilidad de que un integrante presente al menos una de ellas es 0,30 + 0,20 − 0,10 = 0,40, y la de no presentar ninguna, 1 − 0,40 = 0,60.</div>
+<div class="vineta"><span class="rotulo">Ejemplo: un dado</span>
+<p class="centro"><i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)&nbsp;= <span class="frac"><span>3</span><span>6</span></span>&nbsp;+ <span class="frac"><span>3</span><span>6</span></span>&nbsp;− <span class="frac"><span>2</span><span>6</span></span>&nbsp;= <span class="frac"><span>4</span><span>6</span></span>&nbsp;≈ 0,667</p>
+Al sumar 3/6&nbsp;+ 3/6, el 4 y el 6 se cuentan dos veces, porque están en <i>A</i> y también en <i>B</i>; por eso se resta 2/6. Contando directamente se obtiene lo mismo: <i>A</i>&nbsp;∪&nbsp;<i>B</i>&nbsp;= {2,&nbsp;4,&nbsp;5,&nbsp;6} tiene 4 resultados de 6. Si no se restara la intersección, el resultado sería 6/6&nbsp;= 1, como si el suceso fuera seguro, y no lo es: con un 1 o un 3 no ocurre ninguno de los dos.</div>
+
+<div class="vineta"><span class="rotulo">Aplicación: grupos sanguíneos</span>Cada persona tiene uno, y solo uno, de los cuatro grupos sanguíneos: O, A, B o AB. En una población, el 45&nbsp;% es del grupo O, el 40&nbsp;% del grupo A, el 11&nbsp;% del grupo B y el 4&nbsp;% del grupo AB.
+<ul>
+  <li>Probabilidad de no ser del grupo O (complemento): 1&nbsp;− 0,45&nbsp;= 0,55.</li>
+  <li>Probabilidad de ser del grupo A o del grupo B: como nadie pertenece a dos grupos, los sucesos son incompatibles y basta con sumar: 0,40&nbsp;+ 0,11&nbsp;= 0,51.</li>
+</ul></div>
+
+<div class="vineta"><span class="rotulo">Aplicación: dos enfermedades</span>En un grupo de adultos, el 30&nbsp;% es hipertenso, el 20&nbsp;% es diabético y el 10&nbsp;% tiene las dos enfermedades. Como una persona puede tener ambas, se usa la regla general:
+<ul>
+  <li>Al menos una de las dos: 0,30&nbsp;+ 0,20&nbsp;− 0,10&nbsp;= 0,40.</li>
+  <li>Ninguna (complemento de «al menos una»): 1&nbsp;− 0,40&nbsp;= 0,60.</li>
+</ul></div>
+
+<div class="control"><span class="rotulo">Pregunta de control</span>Se tira un dado. ¿Cuál es la probabilidad de que salga un número impar o mayor que 4?
+<details><summary>Ver respuesta</summary><div class="resp">Sean <i>I</i>&nbsp;= «sale impar»&nbsp;= {1,&nbsp;3,&nbsp;5} y <i>M</i>&nbsp;= «sale mayor que 4»&nbsp;= {5,&nbsp;6}. Tienen en común el 5, así que <i>I</i>&nbsp;∩&nbsp;<i>M</i>&nbsp;= {5}. Por la regla general: <i>P</i>(<i>I</i>&nbsp;∪&nbsp;<i>M</i>)&nbsp;= 3/6&nbsp;+ 2/6&nbsp;− 1/6&nbsp;= 4/6&nbsp;≈ 0,667. Verificación contando: <i>I</i>&nbsp;∪&nbsp;<i>M</i>&nbsp;= {1,&nbsp;3,&nbsp;5,&nbsp;6}, 4 resultados de 6.</div></details></div>
 
 <!-- ============ 4 ============ -->
 <h2 id="s4">4. Tablas de contingencia</h2>
-<p>Cuando se estudian dos características en las mismas personas, los datos se ordenan en una tabla de doble entrada. Es la herramienta más útil para el resto del tema.</p>
-<div class="vineta"><span class="rotulo">Situación</span>En una policlínica de primer nivel se revisaron las historias clínicas de 1000 adultos y se registró el hábito tabáquico y el diagnóstico de enfermedad pulmonar obstructiva crónica (EPOC).</div>
+<div class="def"><span class="rotulo">Tabla de contingencia (o de doble entrada)</span>Cuadro que cruza dos características registradas en las mismas personas. Cada casilla interior cuenta las personas que tienen una combinación de las dos características; la última fila y la última columna contienen los totales.</div>
+<div class="vineta"><span class="rotulo">Situación</span>En un centro de salud se revisaron los registros de 1000 adultos. Para cada persona se anotó si fuma y si tiene EPOC (enfermedad pulmonar obstructiva crónica: una enfermedad de los pulmones que dificulta la respiración y que se asocia al consumo de tabaco).</div>
 <table>
   <tr><th></th><th>Con EPOC</th><th>Sin EPOC</th><th>Total</th></tr>
   <tr><th>Fumadores</th><td>60</td><td>240</td><td>300</td></tr>
   <tr><th>No fumadores</th><td>21</td><td>679</td><td>700</td></tr>
   <tr><th>Total</th><td>81</td><td>919</td><td>1000</td></tr>
 </table>
-<p>Sean <span class="m">F</span> = «es fumador» y <span class="m">E</span> = «tiene EPOC». De la tabla se obtienen:</p>
+<p>Sean <i>F</i>&nbsp;= «fuma» y <i>E</i>&nbsp;= «tiene EPOC». Como se elige una persona al azar entre las 1000, cada probabilidad se obtiene dividiendo entre el total general:</p>
 <ul>
-  <li><span class="m">P</span>(<span class="m">F</span>) = 300/1000 = 0,30 (total de la fila sobre el total general).</li>
-  <li><span class="m">P</span>(<span class="m">E</span>) = 81/1000 = 0,081 (total de la columna sobre el total general).</li>
-  <li><span class="m">P</span>(<span class="m">F</span> ∩ <span class="m">E</span>) = 60/1000 = 0,06 (casilla donde se cruzan ambas características).</li>
-  <li><span class="m">P</span>(<span class="m">F</span> ∪ <span class="m">E</span>) = 0,30 + 0,081 − 0,06 = 0,321. Contando en la tabla: (300 + 21)/1000 = 0,321.</li>
+  <li><i>P</i>(<i>F</i>)&nbsp;= 300/1000&nbsp;= 0,30: total de la fila «Fumadores».</li>
+  <li><i>P</i>(<i>E</i>)&nbsp;= 81/1000&nbsp;= 0,081: total de la columna «Con EPOC».</li>
+  <li><i>P</i>(<i>F</i>&nbsp;∩&nbsp;<i>E</i>)&nbsp;= 60/1000&nbsp;= 0,06: casilla donde se cruzan la fila «Fumadores» y la columna «Con EPOC» (fuma y tiene EPOC).</li>
+  <li><i>P</i>(<i>F</i>&nbsp;∪&nbsp;<i>E</i>)&nbsp;= 0,30&nbsp;+ 0,081&nbsp;− 0,06&nbsp;= 0,321. Contando en la tabla: fuman 300 personas y, entre las que no fuman, 21 tienen EPOC; (300&nbsp;+&nbsp;21)/1000&nbsp;= 0,321.</li>
 </ul>
+
+<div class="control"><span class="rotulo">Pregunta de control</span>Con la misma tabla, ¿cuál es la probabilidad de que una persona elegida al azar no fume y no tenga EPOC?
+<details><summary>Ver respuesta</summary><div class="resp">Es la casilla donde se cruzan «No fumadores» y «Sin EPOC»: 679/1000&nbsp;= 0,679. También puede razonarse así: «ninguna de las dos cosas» es el complemento de la unión, 1&nbsp;− 0,321&nbsp;= 0,679.</div></details></div>
 
 <!-- ============ 5 ============ -->
 <h2 id="s5">5. Probabilidad condicionada</h2>
-<div class="def"><span class="rotulo">Definición</span><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>), que se lee «probabilidad de <span class="m">A</span> dado <span class="m">B</span>», es la probabilidad de que ocurra <span class="m">A</span> sabiendo que ocurrió <span class="m">B</span>.</div>
-<div class="formula"><span class="rotulo">Probabilidad condicionada</span>
-<span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="frac"><span><span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>)</span><span><span class="m">P</span>(<span class="m">B</span>)</span></span>, &nbsp; siempre que <span class="m">P</span>(<span class="m">B</span>) &gt; 0</div>
-<p>Conocer que ocurrió <span class="m">B</span> cambia el grupo de referencia: ya no se considera a toda la población, sino solo a quienes cumplen <span class="m">B</span>. En la tabla de contingencia, esto equivale a trabajar con una sola fila o una sola columna.</p>
+<div class="def"><span class="rotulo">Definición</span><i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>), que se lee «probabilidad de <i>A</i> dado <i>B</i>», es la probabilidad de que ocurra <i>A</i> cuando ya se sabe que ocurrió <i>B</i>.</div>
 
-<p>Probabilidad de EPOC en un fumador (fila destacada):</p>
+<div class="vineta"><span class="rotulo">Ejemplo: un dado</span>Se tira un dado. Una persona mira el resultado y avisa: «salió un número par». ¿Cuál es ahora la probabilidad de que el número sea mayor que 3?<br>
+Con esa información, los resultados posibles ya no son seis: quedan solo el 2, el 4 y el 6. De esos tres, son mayores que 3 el 4 y el 6. Entonces:
+<p class="centro"><i>P</i>(<i>B</i>&nbsp;|&nbsp;<i>A</i>)&nbsp;= <span class="frac"><span>2</span><span>3</span></span>&nbsp;≈ 0,667</p>
+Sin la información, la probabilidad era <i>P</i>(<i>B</i>)&nbsp;= 3/6&nbsp;= 0,5. Saber que salió par la cambió, porque cambió el grupo de resultados posibles.
+<div class="fig"><svg viewBox="0 0 520 96" width="500" role="img" aria-label="Resultados que quedan al saber que salió par"><g font-family="Helvetica Neue, Arial, sans-serif" fill="#1c2328"><g opacity="0.22"><rect x="22.0" y="14.0" width="56.0" height="56.0" rx="10.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="50.0" cy="42.0" r="5.0" fill="#1c2328"/></g><g opacity="1.0"><rect x="104.0" y="14.0" width="56.0" height="56.0" rx="10.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="144.9" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="119.1" cy="54.9" r="5.0" fill="#1c2328"/></g><g opacity="0.22"><rect x="186.0" y="14.0" width="56.0" height="56.0" rx="10.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="226.9" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="214.0" cy="42.0" r="5.0" fill="#1c2328"/><circle cx="201.1" cy="54.9" r="5.0" fill="#1c2328"/></g><rect x="262" y="8" width="68" height="68" rx="14" fill="none" stroke="#c0704f" stroke-width="3"/><g opacity="1.0"><rect x="268.0" y="14.0" width="56.0" height="56.0" rx="10.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="283.1" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="308.9" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="283.1" cy="54.9" r="5.0" fill="#1c2328"/><circle cx="308.9" cy="54.9" r="5.0" fill="#1c2328"/></g><g opacity="0.22"><rect x="350.0" y="14.0" width="56.0" height="56.0" rx="10.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="365.1" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="390.9" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="378.0" cy="42.0" r="5.0" fill="#1c2328"/><circle cx="365.1" cy="54.9" r="5.0" fill="#1c2328"/><circle cx="390.9" cy="54.9" r="5.0" fill="#1c2328"/></g><rect x="426" y="8" width="68" height="68" rx="14" fill="none" stroke="#c0704f" stroke-width="3"/><g opacity="1.0"><rect x="432.0" y="14.0" width="56.0" height="56.0" rx="10.1" fill="#fff" stroke="#1c2328" stroke-width="1.6"/><circle cx="447.1" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="472.9" cy="29.1" r="5.0" fill="#1c2328"/><circle cx="447.1" cy="42.0" r="5.0" fill="#1c2328"/><circle cx="472.9" cy="42.0" r="5.0" fill="#1c2328"/><circle cx="447.1" cy="54.9" r="5.0" fill="#1c2328"/><circle cx="472.9" cy="54.9" r="5.0" fill="#1c2328"/></g></g></svg>
+<div class="pie">Al saber que salió par quedan tres resultados posibles (los dados que no están atenuados). Dos de ellos, el 4 y el 6 (recuadrados), son mayores que 3.</div></div></div>
+
+<div class="formula"><span class="rotulo">Probabilidad condicionada</span>
+<i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>)&nbsp;= <span class="frac"><span><i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)</span><span><i>P</i>(<i>B</i>)</span></span>, &nbsp; siempre que <i>P</i>(<i>B</i>) &gt; 0</div>
+<p>La fórmula hace lo mismo que el razonamiento anterior: el denominador es la probabilidad del grupo al que se restringe el cálculo, es decir, de lo que ya se sabe. En el ejemplo la condición es <i>A</i>, así que se divide entre <i>P</i>(<i>A</i>):</p>
+<p class="centro"><i>P</i>(<i>B</i>&nbsp;|&nbsp;<i>A</i>)&nbsp;= <span class="frac"><span><i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)</span><span><i>P</i>(<i>A</i>)</span></span>&nbsp;= <span class="frac"><span>2/6</span><span>3/6</span></span>&nbsp;= <span class="frac"><span>2</span><span>3</span></span></p>
+
+<p>En una tabla de contingencia, la condición indica qué fila o qué columna se usa: se trabaja solo con ella y su total pasa a ser el denominador. Por ejemplo, la probabilidad de tener EPOC si la persona fuma se calcula con la fila destacada:</p>
 <table>
   <tr><th></th><th>Con EPOC</th><th>Sin EPOC</th><th>Total</th></tr>
   <tr><th class="hl">Fumadores</th><td class="hl">60</td><td class="hl">240</td><td class="hl">300</td></tr>
   <tr><th>No fumadores</th><td>21</td><td>679</td><td>700</td></tr>
 </table>
-<p class="centro"><span class="m">P</span>(<span class="m">E</span> | <span class="m">F</span>) = <span class="frac"><span>60</span><span>300</span></span> = 0,20 &nbsp;&nbsp; o, con la fórmula, &nbsp;<span class="frac"><span>0,06</span><span>0,30</span></span> = 0,20</p>
-<p>En los no fumadores: <span class="m">P</span>(<span class="m">E</span> | <span class="m">F</span><sup>c</sup>) = 21/700 = 0,03. El riesgo de EPOC es unas siete veces mayor en fumadores.</p>
+<p class="centro"><i>P</i>(<i>E</i>&nbsp;|&nbsp;<i>F</i>)&nbsp;= <span class="frac"><span>60</span><span>300</span></span>&nbsp;= 0,20 &nbsp;&nbsp; o, con la fórmula, &nbsp;<span class="frac"><span>0,06</span><span>0,30</span></span>&nbsp;= 0,20</p>
+<p>En quienes no fuman: <i>P</i>(<i>E</i>&nbsp;|&nbsp;<i>F</i><sup>c</sup>)&nbsp;= 21/700&nbsp;= 0,03. La probabilidad de tener EPOC es unas siete veces mayor en quienes fuman (0,20 frente a 0,03).</p>
 
-<div class="obs"><span class="rotulo">Observación</span><span class="m">P</span>(<span class="m">E</span> | <span class="m">F</span>) y <span class="m">P</span>(<span class="m">F</span> | <span class="m">E</span>) son cantidades distintas.<br>
-<span class="m">P</span>(<span class="m">E</span> | <span class="m">F</span>) = 60/300 = 0,20: proporción de fumadores que tiene EPOC.<br>
-<span class="m">P</span>(<span class="m">F</span> | <span class="m">E</span>) = 60/81 ≈ 0,74: proporción de pacientes con EPOC que fuma.<br>
-Confundirlas es un error frecuente en la interpretación de estudios clínicos.</div>
+<div class="obs"><span class="rotulo">El orden importa</span><i>P</i>(<i>E</i>&nbsp;|&nbsp;<i>F</i>) y <i>P</i>(<i>F</i>&nbsp;|&nbsp;<i>E</i>) son cantidades distintas:<br>
+<i>P</i>(<i>E</i>&nbsp;|&nbsp;<i>F</i>)&nbsp;= 60/300&nbsp;= 0,20: entre quienes fuman, proporción que tiene EPOC.<br>
+<i>P</i>(<i>F</i>&nbsp;|&nbsp;<i>E</i>)&nbsp;= 60/81&nbsp;≈ 0,74: entre quienes tienen EPOC, proporción que fuma.<br>
+Lo que figura después de la barra es lo que ya se sabe: indica el grupo de referencia y, por lo tanto, el denominador.</div>
 
 <h3>Regla del producto</h3>
-<p>Despejando la definición se obtiene la probabilidad de que dos sucesos ocurran simultáneamente:</p>
+<p>Despejando la definición se obtiene la probabilidad de que dos sucesos ocurran a la vez:</p>
 <div class="formula"><span class="rotulo">Regla del producto</span>
-<span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">B</span>) · <span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>)</div>
+<i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>B</i>)&nbsp;· <i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>)</div>
+<div class="vineta"><span class="rotulo">Ejemplo</span>En el centro de salud, el 30&nbsp;% de las personas fuma y, entre quienes fuman, el 20&nbsp;% tiene EPOC. La probabilidad de que una persona elegida al azar fume y tenga EPOC es
+<p class="centro"><i>P</i>(<i>F</i>&nbsp;∩&nbsp;<i>E</i>)&nbsp;= <i>P</i>(<i>F</i>)&nbsp;· <i>P</i>(<i>E</i>&nbsp;|&nbsp;<i>F</i>)&nbsp;= 0,30&nbsp;· 0,20&nbsp;= 0,06</p>
+que coincide con la casilla de la tabla: 60/1000.</div>
+
+<div class="control"><span class="rotulo">Pregunta de control</span>Una caja contiene 5 bolillas: 3 blancas y 2 negras. Se sacan dos, una después de la otra, sin devolver la primera a la caja. ¿Cuál es la probabilidad de que las dos sean negras?
+<details><summary>Ver respuesta</summary><div class="resp">Primera extracción: <i>P</i>(1.ª negra)&nbsp;= 2/5. Si la primera fue negra, en la caja quedan 4 bolillas y solo 1 es negra: <i>P</i>(2.ª negra&nbsp;|&nbsp;1.ª negra)&nbsp;= 1/4. Por la regla del producto, <i>P</i>(las dos negras)&nbsp;= 2/5&nbsp;· 1/4&nbsp;= 2/20&nbsp;= 0,1.</div></details></div>
 
 <!-- ============ 6 ============ -->
 <h2 id="s6">6. Independencia</h2>
-<div class="def"><span class="rotulo">Definición</span>Dos sucesos son independientes cuando conocer que ocurrió uno no modifica la probabilidad del otro: <span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>). En ese caso:</div>
+<div class="def"><span class="rotulo">Definición</span>Dos sucesos son independientes cuando saber que ocurrió uno no cambia la probabilidad del otro: <i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>). En ese caso, la regla del producto se simplifica:</div>
 <div class="formula"><span class="rotulo">Producto para sucesos independientes</span>
-<span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>) · <span class="m">P</span>(<span class="m">B</span>)</div>
-<p>Dos donantes sin parentesco son independientes en cuanto a su grupo sanguíneo. La probabilidad de que ambos sean del grupo O es 0,45 · 0,45 ≈ 0,20.</p>
-<p>En cambio, tabaquismo y EPOC no son independientes: <span class="m">P</span>(<span class="m">E</span>) = 0,081 pero <span class="m">P</span>(<span class="m">E</span> | <span class="m">F</span>) = 0,20. También se comprueba con el producto: 0,30 · 0,081 ≈ 0,024, mientras que <span class="m">P</span>(<span class="m">F</span> ∩ <span class="m">E</span>) = 0,06.</p>
-<div class="obs"><span class="rotulo">Observación</span>Incompatibilidad e independencia son conceptos distintos. Dos sucesos incompatibles con probabilidad positiva nunca son independientes: si ocurre uno, el otro queda excluido.</div>
+<i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>)&nbsp;· <i>P</i>(<i>B</i>)</div>
+<div class="vineta"><span class="rotulo">Ejemplo: dos lanzamientos de una moneda</span>Lo que sale en el primer lanzamiento no influye en el segundo: los lanzamientos son independientes. La probabilidad de obtener cara las dos veces es
+<p class="centro"><span class="frac"><span>1</span><span>2</span></span>&nbsp;· <span class="frac"><span>1</span><span>2</span></span>&nbsp;= <span class="frac"><span>1</span><span>4</span></span>&nbsp;= 0,25</p>
+Verificación contando: con C&nbsp;= cara y X&nbsp;= cruz, <i>Ω</i>&nbsp;= {CC,&nbsp;CX,&nbsp;XC,&nbsp;XX}. Hay 4 resultados igualmente posibles y solo uno, CC, tiene dos caras: 1/4.</div>
+<div class="vineta"><span class="rotulo">Aplicación</span>Fumar y tener EPOC, en cambio, no son independientes: <i>P</i>(<i>E</i>)&nbsp;= 0,081, pero <i>P</i>(<i>E</i>&nbsp;|&nbsp;<i>F</i>)&nbsp;= 0,20. Saber que una persona fuma aumenta la probabilidad de que tenga EPOC. También se comprueba con el producto: <i>P</i>(<i>F</i>)&nbsp;· <i>P</i>(<i>E</i>)&nbsp;= 0,30&nbsp;· 0,081&nbsp;≈ 0,024, mientras que <i>P</i>(<i>F</i>&nbsp;∩&nbsp;<i>E</i>)&nbsp;= 0,06.</div>
+<div class="obs"><span class="rotulo">Incompatibles no es lo mismo que independientes</span>Si dos sucesos son incompatibles y ambos tienen probabilidad mayor que 0, no pueden ser independientes: si ocurre uno, el otro queda descartado. Con el dado, <i>A</i>&nbsp;= «sale par» y <i>C</i>&nbsp;= «sale un 1» son incompatibles: <i>P</i>(<i>A</i>)&nbsp;= 1/2, pero si se sabe que salió un 1, <i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>C</i>)&nbsp;= 0.</div>
 
 <!-- ============ 7 ============ -->
 <h2 id="s7">7. Probabilidad total</h2>
-<p>Permite calcular la probabilidad de un suceso que puede producirse por distintos caminos. Se presenta con la situación clínica que se utilizará también en la sección siguiente.</p>
-<div class="vineta"><span class="rotulo">Caso clínico</span>Mujer de 45 años, asintomática, que consulta para control de salud. Se le indica una prueba de tamizaje para una enfermedad <span class="m">E</span> cuya prevalencia en su grupo de edad es del 1&nbsp;%. Se sabe que la prueba resulta positiva en el 90&nbsp;% de las personas enfermas y en el 9&nbsp;% de las personas sanas.</div>
-<p>En lenguaje de probabilidades: <span class="m">P</span>(<span class="m">E</span>) = 0,01; &nbsp;<span class="m">P</span>(+ | <span class="m">E</span>) = 0,90; &nbsp;<span class="m">P</span>(+ | <span class="m">E</span><sup>c</sup>) = 0,09.</p>
+<p>Sirve para calcular la probabilidad de un suceso que puede producirse por distintos caminos. Se presenta con una situación que se usa también en la sección siguiente.</p>
+<div class="vineta"><span class="rotulo">Situación</span>Una persona sin síntomas se realiza un análisis para detectar una enfermedad <i>E</i>. Se sabe que:
+<ul>
+  <li>en su grupo de edad, 1 de cada 100 personas tiene la enfermedad;</li>
+  <li>el análisis da positivo en el 90&nbsp;% de las personas enfermas;</li>
+  <li>el análisis también da positivo, por error, en el 9&nbsp;% de las personas sanas.</li>
+</ul></div>
+<div class="def"><span class="rotulo">Resultados del análisis</span>Un resultado <b>positivo</b> (+) indica que la persona tendría la enfermedad; uno <b>negativo</b> (−), que no la tendría. El análisis puede equivocarse: un <b>falso positivo</b> es un resultado positivo en una persona sana, y un <b>falso negativo</b>, un resultado negativo en una persona enferma.</div>
+<p>En lenguaje de probabilidades: <i>P</i>(<i>E</i>)&nbsp;= 0,01; &nbsp;<i>P</i>(+&nbsp;|&nbsp;<i>E</i>)&nbsp;= 0,90; &nbsp;<i>P</i>(+&nbsp;|&nbsp;<i>E</i><sup>c</sup>)&nbsp;= 0,09.</p>
 
 <div class="fig">
-<svg viewBox="0 0 660 300" width="640" aria-label="Diagrama de árbol">
+<svg class="ancha" viewBox="0 0 660 300" width="640" role="img" aria-label="Diagrama de árbol del análisis">
   <g font-family="Helvetica Neue, Arial" font-size="15" fill="#1c2328">
     <circle cx="40" cy="150" r="6" fill="#1f4e5f"/>
     <line x1="46" y1="147" x2="220" y2="72" stroke="#1f4e5f" stroke-width="2"/>
     <line x1="46" y1="153" x2="220" y2="228" stroke="#1f4e5f" stroke-width="2"/>
-    <text x="110" y="92" fill="#1f4e5f">0,01</text>
-    <text x="110" y="226" fill="#1f4e5f">0,99</text>
-    <rect x="222" y="54" width="104" height="36" fill="#fff" stroke="#1f4e5f"/><text x="274" y="77" text-anchor="middle">Enferma (E)</text>
-    <rect x="222" y="210" width="104" height="36" fill="#fff" stroke="#1f4e5f"/><text x="274" y="233" text-anchor="middle">Sana (E<tspan baseline-shift="super" font-size="10">c</tspan>)</text>
+    <text x="110" y="92" fill="#1f4e5f" font-weight="700">0,01</text>
+    <text x="110" y="226" fill="#1f4e5f" font-weight="700">0,99</text>
+    <rect x="222" y="54" width="104" height="36" rx="4" fill="#fff" stroke="#1f4e5f"/><text x="274" y="77" text-anchor="middle">Enferma (E)</text>
+    <rect x="222" y="210" width="104" height="36" rx="4" fill="#fff" stroke="#1f4e5f"/><text x="274" y="233" text-anchor="middle">Sana (E<tspan baseline-shift="super" font-size="10">c</tspan>)</text>
     <line x1="326" y1="66" x2="440" y2="34" stroke="#59646d" stroke-width="1.6"/>
     <line x1="326" y1="78" x2="440" y2="108" stroke="#59646d" stroke-width="1.6"/>
     <line x1="326" y1="222" x2="440" y2="192" stroke="#59646d" stroke-width="1.6"/>
     <line x1="326" y1="234" x2="440" y2="266" stroke="#59646d" stroke-width="1.6"/>
     <text x="366" y="40" font-size="14">0,90</text><text x="366" y="112" font-size="14">0,10</text>
     <text x="366" y="198" font-size="14">0,09</text><text x="366" y="268" font-size="14">0,91</text>
-    <text x="448" y="39" font-weight="700">+</text><text x="470" y="39" fill="#9a3b2e">0,01 · 0,90 = 0,009</text>
+    <text x="448" y="39" font-weight="700">+</text><text x="470" y="39" fill="#9a3b2e" font-weight="700">0,01 · 0,90 = 0,009</text>
     <text x="448" y="113" font-weight="700">−</text><text x="470" y="113" fill="#59646d">0,01 · 0,10 = 0,001</text>
-    <text x="448" y="197" font-weight="700">+</text><text x="470" y="197" fill="#9a3b2e">0,99 · 0,09 = 0,0891</text>
+    <text x="448" y="197" font-weight="700">+</text><text x="470" y="197" fill="#9a3b2e" font-weight="700">0,99 · 0,09 = 0,0891</text>
     <text x="448" y="271" font-weight="700">−</text><text x="470" y="271" fill="#59646d">0,99 · 0,91 = 0,9009</text>
   </g>
 </svg>
-<div class="pie">Diagrama de árbol. Al final de cada camino se multiplican las probabilidades de sus ramas (regla del producto).</div>
+<div class="pie">Diagrama de árbol. Cada camino se recorre de izquierda a derecha y su probabilidad es el producto de las ramas (regla del producto). En color, los dos caminos que terminan en un resultado positivo.</div>
 </div>
 
+<p>Al resultado positivo se llega por dos caminos: estar enferma y dar positivo, o estar sana y dar positivo. La probabilidad total de un positivo es la suma de los dos caminos:</p>
 <div class="formula"><span class="rotulo">Teorema de la probabilidad total</span>
-<span class="m">P</span>(+) = <span class="m">P</span>(<span class="m">E</span>) · <span class="m">P</span>(+ | <span class="m">E</span>) + <span class="m">P</span>(<span class="m">E</span><sup>c</sup>) · <span class="m">P</span>(+ | <span class="m">E</span><sup>c</sup>)</div>
-<p class="centro"><span class="m">P</span>(+) = 0,009 + 0,0891 = 0,0981</p>
-<p>Es decir, cerca del 10&nbsp;% de las personas a las que se les realiza la prueba obtiene un resultado positivo.</p>
+<i>P</i>(+)&nbsp;= <i>P</i>(<i>E</i>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i>)&nbsp;+ <i>P</i>(<i>E</i><sup>c</sup>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i><sup>c</sup>)</div>
+<p class="centro"><i>P</i>(+)&nbsp;= 0,009&nbsp;+ 0,0891&nbsp;= 0,0981</p>
+<p>Es decir, cerca del 10&nbsp;% de las personas que se realizan el análisis obtiene un resultado positivo.</p>
 
 <!-- ============ 8 ============ -->
 <h2 id="s8">8. Teorema de Bayes</h2>
-<p>La pregunta clínica relevante es la inversa de la que responden los datos de la prueba: <b>si el resultado fue positivo, ¿qué probabilidad tiene la paciente de estar enferma?</b> Se busca <span class="m">P</span>(<span class="m">E</span> | +) conociendo <span class="m">P</span>(+ | <span class="m">E</span>).</p>
+<p>La pregunta que interesa a la persona es la inversa de la que responden los datos del análisis: <b>si el resultado fue positivo, ¿qué probabilidad hay de que realmente esté enferma?</b> Se busca <i>P</i>(<i>E</i>&nbsp;|&nbsp;+) y se conoce <i>P</i>(+&nbsp;|&nbsp;<i>E</i>).</p>
 <div class="formula"><span class="rotulo">Teorema de Bayes</span>
-<span class="m">P</span>(<span class="m">E</span> | +) = <span class="frac"><span><span class="m">P</span>(<span class="m">E</span>) · <span class="m">P</span>(+ | <span class="m">E</span>)</span><span><span class="m">P</span>(<span class="m">E</span>) · <span class="m">P</span>(+ | <span class="m">E</span>) + <span class="m">P</span>(<span class="m">E</span><sup>c</sup>) · <span class="m">P</span>(+ | <span class="m">E</span><sup>c</sup>)</span></span></div>
-<p>El numerador es la probabilidad del camino de interés (enferma y positiva) y el denominador es la probabilidad total de un resultado positivo.</p>
-<p class="centro"><span class="m">P</span>(<span class="m">E</span> | +) = <span class="frac"><span>0,009</span><span>0,0981</span></span> ≈ 0,092 = 9,2&nbsp;%</p>
+<i>P</i>(<i>E</i>&nbsp;|&nbsp;+)&nbsp;= <span class="frac"><span><i>P</i>(<i>E</i>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i>)</span><span><i>P</i>(<i>E</i>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i>)&nbsp;+ <i>P</i>(<i>E</i><sup>c</sup>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i><sup>c</sup>)</span></span></div>
+<p>El numerador es la probabilidad del camino que interesa (enferma y positiva); el denominador es la probabilidad total de un resultado positivo, calculada en la sección 7. En otras palabras: entre todos los caminos que terminan en un positivo, qué parte corresponde a personas enfermas.</p>
+<p class="centro"><i>P</i>(<i>E</i>&nbsp;|&nbsp;+)&nbsp;= <span class="frac"><span>0,009</span><span>0,0981</span></span>&nbsp;≈ 0,092&nbsp;= 9,2&nbsp;%</p>
 
 <h3>Interpretación</h3>
-<p>Antes de la prueba, la probabilidad de enfermedad de la paciente era 1&nbsp;% (<b>probabilidad pretest</b>, que coincide con la prevalencia). Después de un resultado positivo pasa a 9,2&nbsp;% (<b>probabilidad postest</b>). Aumentó nueve veces, pero sigue siendo baja: de cada 100 personas con resultado positivo, unas 9 están efectivamente enfermas y las restantes son <b>falsos positivos</b>.</p>
-<p>Esto ocurre porque la enfermedad es poco frecuente. Las personas sanas son tantas que, aunque la prueba se equivoque solo en el 9&nbsp;% de ellas, sus falsos positivos superan en número a los enfermos detectados.</p>
+<p>Antes del análisis, la probabilidad de que la persona estuviera enferma era del 1&nbsp;%: se llama <b>probabilidad pretest</b> («antes de la prueba») y coincide con la prevalencia. Después de un resultado positivo pasa a 9,2&nbsp;%: es la <b>probabilidad postest</b> («después de la prueba»). Aumentó unas nueve veces, pero sigue siendo baja: de cada 100 personas con resultado positivo, unas 9 están enfermas y las demás son falsos positivos.</p>
+<p>Esto ocurre porque la enfermedad es poco frecuente. Las personas sanas son tantas que, aunque el análisis se equivoque solo en el 9&nbsp;% de ellas, sus falsos positivos son muchos más que los enfermos detectados.</p>
 
 <h3>Razonamiento con frecuencias</h3>
-<p>El mismo resultado se obtiene distribuyendo una población hipotética de 10 000 personas:</p>
+<p>El mismo resultado se obtiene repartiendo, según los datos, un grupo imaginario de 10&nbsp;000 personas:</p>
 <table>
-  <tr><th></th><th>Prueba +</th><th>Prueba −</th><th>Total</th></tr>
+  <tr><th></th><th>Positivo</th><th>Negativo</th><th>Total</th></tr>
   <tr><th>Enfermas</th><td class="hl">90</td><td>10</td><td>100</td></tr>
   <tr><th>Sanas</th><td class="hl">891</td><td>9009</td><td>9900</td></tr>
-  <tr><th>Total</th><td class="hl">981</td><td>9019</td><td>10 000</td></tr>
+  <tr><th>Total</th><td class="hl">981</td><td>9019</td><td>10&nbsp;000</td></tr>
 </table>
-<p class="centro">Entre los 981 resultados positivos, 90 corresponden a personas enfermas: &nbsp;<span class="frac"><span>90</span><span>981</span></span> ≈ 9,2&nbsp;%</p>
+<p class="centro">Entre los 981 resultados positivos, 90 corresponden a personas enfermas: &nbsp;<span class="frac"><span>90</span><span>981</span></span>&nbsp;≈ 9,2&nbsp;%</p>
+<p>La figura muestra lo mismo con 1000 personas, una por cuadrado (valores redondeados):</p>
+<div class="fig"><svg class="ancha" viewBox="0 0 700 280" width="680" role="img" aria-label="Mil personas según enfermedad y resultado del análisis"><defs><pattern id="pGris" width="14" height="14" patternUnits="userSpaceOnUse"><rect x="1" y="1" width="12" height="12" fill="#e3e8ec"/></pattern></defs><rect x="1" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="15" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="29" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="43" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="57" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="71" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="85" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="99" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="113" y="1" width="12" height="12" fill="#1f4e5f"/><rect x="127" y="1" width="12" height="12" fill="#c0704f"/><rect x="141" y="1" width="12" height="12" fill="#c0704f"/><rect x="155" y="1" width="12" height="12" fill="#c0704f"/><rect x="169" y="1" width="12" height="12" fill="#c0704f"/><rect x="183" y="1" width="12" height="12" fill="#c0704f"/><rect x="197" y="1" width="12" height="12" fill="#c0704f"/><rect x="211" y="1" width="12" height="12" fill="#c0704f"/><rect x="225" y="1" width="12" height="12" fill="#c0704f"/><rect x="239" y="1" width="12" height="12" fill="#c0704f"/><rect x="253" y="1" width="12" height="12" fill="#c0704f"/><rect x="267" y="1" width="12" height="12" fill="#c0704f"/><rect x="281" y="1" width="12" height="12" fill="#c0704f"/><rect x="295" y="1" width="12" height="12" fill="#c0704f"/><rect x="309" y="1" width="12" height="12" fill="#c0704f"/><rect x="323" y="1" width="12" height="12" fill="#c0704f"/><rect x="337" y="1" width="12" height="12" fill="#c0704f"/><rect x="351" y="1" width="12" height="12" fill="#c0704f"/><rect x="365" y="1" width="12" height="12" fill="#c0704f"/><rect x="379" y="1" width="12" height="12" fill="#c0704f"/><rect x="393" y="1" width="12" height="12" fill="#c0704f"/><rect x="407" y="1" width="12" height="12" fill="#c0704f"/><rect x="421" y="1" width="12" height="12" fill="#c0704f"/><rect x="435" y="1" width="12" height="12" fill="#c0704f"/><rect x="449" y="1" width="12" height="12" fill="#c0704f"/><rect x="463" y="1" width="12" height="12" fill="#c0704f"/><rect x="477" y="1" width="12" height="12" fill="#c0704f"/><rect x="491" y="1" width="12" height="12" fill="#c0704f"/><rect x="505" y="1" width="12" height="12" fill="#c0704f"/><rect x="519" y="1" width="12" height="12" fill="#c0704f"/><rect x="533" y="1" width="12" height="12" fill="#c0704f"/><rect x="547" y="1" width="12" height="12" fill="#c0704f"/><rect x="561" y="1" width="12" height="12" fill="#c0704f"/><rect x="575" y="1" width="12" height="12" fill="#c0704f"/><rect x="589" y="1" width="12" height="12" fill="#c0704f"/><rect x="603" y="1" width="12" height="12" fill="#c0704f"/><rect x="617" y="1" width="12" height="12" fill="#c0704f"/><rect x="631" y="1" width="12" height="12" fill="#c0704f"/><rect x="645" y="1" width="12" height="12" fill="#c0704f"/><rect x="659" y="1" width="12" height="12" fill="#c0704f"/><rect x="673" y="1" width="12" height="12" fill="#c0704f"/><rect x="687" y="1" width="12" height="12" fill="#c0704f"/><rect x="1" y="15" width="12" height="12" fill="#c0704f"/><rect x="15" y="15" width="12" height="12" fill="#c0704f"/><rect x="29" y="15" width="12" height="12" fill="#c0704f"/><rect x="43" y="15" width="12" height="12" fill="#c0704f"/><rect x="57" y="15" width="12" height="12" fill="#c0704f"/><rect x="71" y="15" width="12" height="12" fill="#c0704f"/><rect x="85" y="15" width="12" height="12" fill="#c0704f"/><rect x="99" y="15" width="12" height="12" fill="#c0704f"/><rect x="113" y="15" width="12" height="12" fill="#c0704f"/><rect x="127" y="15" width="12" height="12" fill="#c0704f"/><rect x="141" y="15" width="12" height="12" fill="#c0704f"/><rect x="155" y="15" width="12" height="12" fill="#c0704f"/><rect x="169" y="15" width="12" height="12" fill="#c0704f"/><rect x="183" y="15" width="12" height="12" fill="#c0704f"/><rect x="197" y="15" width="12" height="12" fill="#c0704f"/><rect x="211" y="15" width="12" height="12" fill="#c0704f"/><rect x="225" y="15" width="12" height="12" fill="#c0704f"/><rect x="239" y="15" width="12" height="12" fill="#c0704f"/><rect x="253" y="15" width="12" height="12" fill="#c0704f"/><rect x="267" y="15" width="12" height="12" fill="#c0704f"/><rect x="281" y="15" width="12" height="12" fill="#c0704f"/><rect x="295" y="15" width="12" height="12" fill="#c0704f"/><rect x="309" y="15" width="12" height="12" fill="#c0704f"/><rect x="323" y="15" width="12" height="12" fill="#c0704f"/><rect x="337" y="15" width="12" height="12" fill="#c0704f"/><rect x="351" y="15" width="12" height="12" fill="#c0704f"/><rect x="365" y="15" width="12" height="12" fill="#c0704f"/><rect x="379" y="15" width="12" height="12" fill="#c0704f"/><rect x="393" y="15" width="12" height="12" fill="#c0704f"/><rect x="407" y="15" width="12" height="12" fill="#c0704f"/><rect x="421" y="15" width="12" height="12" fill="#c0704f"/><rect x="435" y="15" width="12" height="12" fill="#c0704f"/><rect x="449" y="15" width="12" height="12" fill="#c0704f"/><rect x="463" y="15" width="12" height="12" fill="#c0704f"/><rect x="477" y="15" width="12" height="12" fill="#c0704f"/><rect x="491" y="15" width="12" height="12" fill="#c0704f"/><rect x="505" y="15" width="12" height="12" fill="#c0704f"/><rect x="519" y="15" width="12" height="12" fill="#c0704f"/><rect x="533" y="15" width="12" height="12" fill="#c0704f"/><rect x="547" y="15" width="12" height="12" fill="#c0704f"/><rect x="561" y="15" width="12" height="12" fill="#c0704f"/><rect x="575" y="15" width="12" height="12" fill="#c0704f"/><rect x="589" y="15" width="12" height="12" fill="#c0704f"/><rect x="603" y="15" width="12" height="12" fill="#c0704f"/><rect x="617" y="15" width="12" height="12" fill="#c0704f"/><rect x="631" y="15" width="12" height="12" fill="#c0704f"/><rect x="645" y="15" width="12" height="12" fill="#c0704f"/><rect x="659" y="15" width="12" height="12" fill="#c0704f"/><rect x="673" y="15" width="12" height="12" fill="#8fb0bc"/><rect x="687" y="15" width="12" height="12" fill="#e3e8ec"/><rect x="0" y="28" width="700" height="252" fill="url(#pGris)"/></svg>
+<div class="leyenda">
+  <span><span class="c" style="background:#1f4e5f"></span>enfermas con resultado positivo: 9</span>
+  <span><span class="c" style="background:#c0704f"></span>sanas con resultado positivo (falsos positivos): 89</span>
+  <span><span class="c" style="background:#8fb0bc"></span>enfermas con resultado negativo (falsos negativos): 1</span>
+  <span><span class="c" style="background:#e3e8ec;border:1px solid #c9d2d8"></span>sanas con resultado negativo: 901</span>
+</div>
+<div class="pie">Las dos primeras filas reúnen a las 98 personas con resultado positivo: solo 9 de ellas están enfermas (9/98&nbsp;≈ 9&nbsp;%).</div>
+</div>
 
-<h3>Simulación: probabilidad postest según la prevalencia</h3>
+<h3>Simulación: probabilidad de enfermedad después de un resultado positivo</h3>
 <div class="calc">
-  <label>Probabilidad pretest (prevalencia), <span class="m">P</span>(<span class="m">E</span>) <span class="val" id="vP">1 %</span></label>
-  <input type="range" id="rP" min="0.1" max="50" step="0.1" value="1">
-  <label>Positivos entre los enfermos, <span class="m">P</span>(+ | <span class="m">E</span>) <span class="val" id="vS">90 %</span></label>
-  <input type="range" id="rS" min="50" max="100" step="0.5" value="90">
-  <label>Negativos entre los sanos, <span class="m">P</span>(− | <span class="m">E</span><sup>c</sup>) <span class="val" id="vE">91 %</span></label>
-  <input type="range" id="rE" min="50" max="100" step="0.5" value="91">
+  <label>Proporción de enfermos en la población (prevalencia), <i>P</i>(<i>E</i>) <span class="val" id="vP">1&nbsp;%</span></label>
+  <input type="range" id="rP" min="0.1" max="50" step="0.1" value="1" aria-label="Prevalencia">
+  <label>Positivos entre los enfermos, <i>P</i>(+&nbsp;|&nbsp;<i>E</i>) <span class="val" id="vS">90&nbsp;%</span></label>
+  <input type="range" id="rS" min="50" max="100" step="0.5" value="90" aria-label="Positivos entre los enfermos">
+  <label>Negativos entre los sanos, <i>P</i>(−&nbsp;|&nbsp;<i>E</i><sup>c</sup>) <span class="val" id="vE">91&nbsp;%</span></label>
+  <input type="range" id="rE" min="50" max="100" step="0.5" value="91" aria-label="Negativos entre los sanos">
   <div class="salida">
-    <div>Resultados positivos<b id="oPos"></b>P(+)</div>
-    <div>Postest si es positivo<b id="oVPP"></b>P(E | +)</div>
-    <div>Sanos entre los negativos<b id="oVPN"></b>P(E<sup>c</sup> | −)</div>
+    <div>Resultados positivos<b id="oPos"></b><i>P</i>(+)</div>
+    <div>Enfermos entre los positivos<b id="oVPP"></b><i>P</i>(<i>E</i>&nbsp;|&nbsp;+)</div>
+    <div>Sanos entre los negativos<b id="oVPN"></b><i>P</i>(<i>E</i><sup>c</sup>&nbsp;|&nbsp;−)</div>
   </div>
   <p style="margin:14px 0 0">Composición de los resultados positivos: enfermos (oscuro) y sanos (claro).</p>
   <div class="barra"><span id="bE" style="background:#1f4e5f"></span><span id="bS" style="background:#c9d7dd"></span></div>
   <p id="oTxt" style="margin:6px 0 0"></p>
-  <p style="color:#59646d;margin-top:8px">Al aumentar la probabilidad pretest, por ejemplo en un paciente con síntomas compatibles, el mismo resultado positivo se vuelve mucho más concluyente.</p>
+  <p style="color:#59646d;margin-top:8px">Pruebe a aumentar la prevalencia, como ocurre cuando el análisis se realiza a personas que ya tienen síntomas: el mismo resultado positivo se vuelve mucho más confiable.</p>
 </div>
 
 <!-- ============ 9 ============ -->
 <h2 id="s9">9. Ejercicios resueltos</h2>
-<p>Se recomienda resolver cada ejercicio antes de consultar la solución.</p>
+<p>Se recomienda resolver cada ejercicio antes de consultar la solución. Están ordenados de menor a mayor dificultad.</p>
+<button class="todas" id="todas" type="button">Mostrar todas las soluciones</button>
 
 <!-- E1 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 1.</span> La probabilidad de que un paciente presente un efecto adverso a cierto antibiótico es 0,15. Dos pacientes no relacionados entre sí reciben el antibiótico.
-<br>a) ¿Cuál es la probabilidad de que un paciente no presente el efecto adverso?
-<br>b) ¿Cuál es la probabilidad de que ninguno de los dos lo presente?
-<br>c) ¿Cuál es la probabilidad de que al menos uno lo presente?</div>
+<div class="ej"><div class="enun"><span class="num">Ejercicio 1.</span> Se tira un dado. Sean <i>A</i>&nbsp;= «sale un número par» y <i>B</i>&nbsp;= «sale un múltiplo de 3».
+<br>a) Escriba <i>A</i>, <i>B</i>, <i>A</i>&nbsp;∩&nbsp;<i>B</i> y <i>A</i>&nbsp;∪&nbsp;<i>B</i> como conjuntos.
+<br>b) Calcule <i>P</i>(<i>A</i>), <i>P</i>(<i>B</i>), <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>) y <i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>).
+<br>c) ¿Son <i>A</i> y <i>B</i> incompatibles?
+<br>d) ¿Son <i>A</i> y <i>B</i> independientes?</div>
 <details><summary>Ver solución</summary><div class="sol">
 <h4>Planteo</h4>
-<p>Sea <span class="m">R</span> = «el paciente presenta el efecto adverso», con <span class="m">P</span>(<span class="m">R</span>) = 0,15. Como los pacientes no están relacionados, lo que le ocurra a uno no modifica lo que le ocurra al otro: los sucesos correspondientes a cada paciente son <b>independientes</b>.</p>
-<h4>a) Un paciente sin efecto adverso</h4>
-<p>«No presentar el efecto» es el complemento de <span class="m">R</span>. Por la propiedad del complemento:</p>
-<p class="centro"><span class="m">P</span>(<span class="m">R</span><sup>c</sup>) = 1 − <span class="m">P</span>(<span class="m">R</span>) = 1 − 0,15 = <span class="res">0,85</span></p>
-<h4>b) Ninguno de los dos</h4>
-<p>Se necesita que el primero no lo presente <b>y</b> que el segundo tampoco. Es una intersección de sucesos independientes, así que se multiplican las probabilidades:</p>
-<p class="centro"><span class="m">P</span>(ninguno) = 0,85 · 0,85 = <span class="res">0,7225</span></p>
-<h4>c) Al menos uno</h4>
-<p>«Al menos uno» incluye tres situaciones: solo el primero, solo el segundo o ambos. Calcular cada una es posible, pero es más simple observar que «al menos uno» es exactamente el complemento de «ninguno»:</p>
-<p class="centro"><span class="m">P</span>(al menos uno) = 1 − <span class="m">P</span>(ninguno) = 1 − 0,7225 = <span class="res">0,2775</span></p>
-<p><i>Verificación por el camino largo:</i> solo el primero, 0,15 · 0,85 = 0,1275; solo el segundo, 0,85 · 0,15 = 0,1275; ambos, 0,15 · 0,15 = 0,0225. La suma es 0,2775.</p>
+<p><i>Ω</i>&nbsp;= {1,&nbsp;2,&nbsp;3,&nbsp;4,&nbsp;5,&nbsp;6} y los seis resultados son igualmente posibles, así que se aplica la regla de Laplace. Los múltiplos de 3 entre 1 y 6 son el 3 y el 6.</p>
+<h4>a) Los conjuntos</h4>
+<p><i>A</i>&nbsp;= {2,&nbsp;4,&nbsp;6}; &nbsp;<i>B</i>&nbsp;= {3,&nbsp;6}; &nbsp;<i>A</i>&nbsp;∩&nbsp;<i>B</i>&nbsp;= {6}, el único número par y múltiplo de 3; &nbsp;<i>A</i>&nbsp;∪&nbsp;<i>B</i>&nbsp;= {2,&nbsp;3,&nbsp;4,&nbsp;6}.</p>
+<h4>b) Las probabilidades</h4>
+<p class="centro"><i>P</i>(<i>A</i>)&nbsp;= 3/6&nbsp;= <span class="res">0,5</span> &nbsp;&nbsp; <i>P</i>(<i>B</i>)&nbsp;= 2/6&nbsp;≈ <span class="res">0,333</span> &nbsp;&nbsp; <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)&nbsp;= 1/6&nbsp;≈ <span class="res">0,167</span></p>
+<p>Para la unión se usa la regla general de la suma, porque <i>A</i> y <i>B</i> comparten el 6:</p>
+<p class="centro"><i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)&nbsp;= 3/6&nbsp;+ 2/6&nbsp;− 1/6&nbsp;= 4/6&nbsp;≈ <span class="res">0,667</span></p>
+<p>Verificación contando: <i>A</i>&nbsp;∪&nbsp;<i>B</i> tiene 4 resultados de 6.</p>
+<h4>c) Incompatibilidad</h4>
+<p>No son incompatibles: pueden ocurrir a la vez si sale el 6, porque <i>A</i>&nbsp;∩&nbsp;<i>B</i>&nbsp;= {6} no es vacío.</p>
+<h4>d) Independencia</h4>
+<p>Se compara <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>) con el producto de las probabilidades:</p>
+<p class="centro"><i>P</i>(<i>A</i>)&nbsp;· <i>P</i>(<i>B</i>)&nbsp;= <span class="frac"><span>1</span><span>2</span></span>&nbsp;· <span class="frac"><span>1</span><span>3</span></span>&nbsp;= <span class="frac"><span>1</span><span>6</span></span>&nbsp;= <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)</p>
+<p>Coinciden: <span class="res">son independientes</span>. Dicho de otra forma: si se sabe que salió par (2, 4 o 6), la probabilidad de un múltiplo de 3 sigue siendo 1/3, porque de esos tres resultados solo el 6 lo es.</p>
 <h4>Interpretación</h4>
-<p>Aunque el riesgo individual es del 15&nbsp;%, cuando se tratan dos pacientes la probabilidad de observar al menos un efecto adverso asciende a casi el 28&nbsp;%. Ante una pregunta del tipo «al menos uno», conviene casi siempre recurrir al complemento.</p>
+<p>«No incompatibles» e «independientes» son ideas distintas: estos sucesos pueden ocurrir juntos y, aun así, saber que ocurrió uno no da información sobre el otro.</p>
 </div></details></div>
 
 <!-- E2 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 2.</span> En una población, la distribución de grupos sanguíneos es: O 45&nbsp;%, A 40&nbsp;%, B 11&nbsp;% y AB 4&nbsp;%. Se selecciona un donante al azar.
-<br>a) ¿Cuál es la probabilidad de que pertenezca al grupo A o al grupo AB?
-<br>b) ¿Cuál es la probabilidad de que no pertenezca al grupo AB?
-<br>c) Un paciente del grupo B puede recibir glóbulos rojos de donantes de los grupos B y O. ¿Qué probabilidad hay de que un donante elegido al azar sea compatible con él?</div>
+<div class="ej"><div class="enun"><span class="num">Ejercicio 2.</span> La probabilidad de que una persona tenga una reacción no deseada a cierto antibiótico (un efecto adverso, por ejemplo una alergia) es 0,15. Dos personas sin relación entre sí reciben el antibiótico.
+<br>a) ¿Cuál es la probabilidad de que una persona no tenga la reacción?
+<br>b) ¿Cuál es la probabilidad de que ninguna de las dos la tenga?
+<br>c) ¿Cuál es la probabilidad de que al menos una la tenga?</div>
 <details><summary>Ver solución</summary><div class="sol">
 <h4>Planteo</h4>
-<p>Cada persona pertenece a un único grupo, por lo que los sucesos «ser del grupo O», «ser del grupo A», etc. son <b>incompatibles</b>. Además, las cuatro probabilidades suman 1 (0,45 + 0,40 + 0,11 + 0,04 = 1), como corresponde al espacio muestral completo.</p>
-<h4>a) Grupo A o grupo AB</h4>
-<p>Al ser incompatibles, se aplica la suma sin restar ninguna intersección:</p>
-<p class="centro"><span class="m">P</span>(A ∪ AB) = 0,40 + 0,04 = <span class="res">0,44</span></p>
-<h4>b) No pertenecer al grupo AB</h4>
-<p class="centro"><span class="m">P</span>(AB<sup>c</sup>) = 1 − 0,04 = <span class="res">0,96</span></p>
-<p>Se obtiene lo mismo sumando los otros tres grupos: 0,45 + 0,40 + 0,11 = 0,96.</p>
-<h4>c) Donante compatible con un receptor del grupo B</h4>
-<p>El donante es compatible si es del grupo B o del grupo O, que son incompatibles entre sí:</p>
-<p class="centro"><span class="m">P</span>(B ∪ O) = 0,11 + 0,45 = <span class="res">0,56</span></p>
+<p>Sea <i>R</i>&nbsp;= «la persona tiene la reacción», con <i>P</i>(<i>R</i>)&nbsp;= 0,15. Como las personas no tienen relación entre sí, lo que le ocurra a una no cambia lo que le ocurra a la otra: los sucesos correspondientes a cada persona son <b>independientes</b>.</p>
+<h4>a) Una persona sin reacción</h4>
+<p>«No tener la reacción» es el complemento de <i>R</i>:</p>
+<p class="centro"><i>P</i>(<i>R</i><sup>c</sup>)&nbsp;= 1&nbsp;− <i>P</i>(<i>R</i>)&nbsp;= 1&nbsp;− 0,15&nbsp;= <span class="res">0,85</span></p>
+<h4>b) Ninguna de las dos</h4>
+<p>Se necesita que la primera no tenga la reacción <b>y</b> que la segunda tampoco. Es la intersección de dos sucesos independientes, así que se multiplican sus probabilidades:</p>
+<p class="centro"><i>P</i>(ninguna)&nbsp;= 0,85&nbsp;· 0,85&nbsp;= <span class="res">0,7225</span></p>
+<h4>c) Al menos una</h4>
+<p>«Al menos una» incluye tres situaciones: solo la primera, solo la segunda o ambas. Se pueden calcular las tres, pero es más simple observar que «al menos una» es exactamente lo contrario de «ninguna»:</p>
+<p class="centro"><i>P</i>(al menos una)&nbsp;= 1&nbsp;− <i>P</i>(ninguna)&nbsp;= 1&nbsp;− 0,7225&nbsp;= <span class="res">0,2775</span></p>
+<p><i>Verificación por el camino largo:</i> solo la primera, 0,15&nbsp;· 0,85&nbsp;= 0,1275; solo la segunda, 0,85&nbsp;· 0,15&nbsp;= 0,1275; ambas, 0,15&nbsp;· 0,15&nbsp;= 0,0225. La suma es 0,2775.</p>
 <h4>Interpretación</h4>
-<p>Algo más de la mitad de los donantes de esa población puede donar glóbulos rojos a un receptor del grupo B.</p>
+<p>Aunque la probabilidad para cada persona es del 15&nbsp;%, cuando reciben el antibiótico dos personas la probabilidad de observar al menos una reacción sube a casi el 28&nbsp;%. Ante una pregunta del tipo «al menos uno», conviene casi siempre recurrir al complemento.</p>
 </div></details></div>
 
 <!-- E3 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 3.</span> En una policlínica, el 25&nbsp;% de los adultos atendidos tiene sobrepeso, el 15&nbsp;% tiene colesterol elevado y el 8&nbsp;% presenta ambas condiciones. Se selecciona un adulto al azar.
-<br>a) ¿Cuál es la probabilidad de que presente al menos una de las dos condiciones?
-<br>b) ¿Cuál es la probabilidad de que no presente ninguna?
-<br>c) ¿Cuál es la probabilidad de que tenga sobrepeso pero no colesterol elevado?</div>
+<div class="ej"><div class="enun"><span class="num">Ejercicio 3.</span> Cada persona tiene uno, y solo uno, de los cuatro grupos sanguíneos: O, A, B o AB. En una población, el 45&nbsp;% es del grupo O, el 40&nbsp;% del A, el 11&nbsp;% del B y el 4&nbsp;% del AB. Se elige una persona al azar.
+<br>a) ¿Cuál es la probabilidad de que sea del grupo A o del grupo AB?
+<br>b) ¿Cuál es la probabilidad de que no sea del grupo AB?
+<br>c) Una persona del grupo B solo puede recibir una transfusión de glóbulos rojos de donantes del grupo B o del grupo O. ¿Cuál es la probabilidad de que una persona elegida al azar pueda donarle?</div>
 <details><summary>Ver solución</summary><div class="sol">
 <h4>Planteo</h4>
-<p>Sean <span class="m">S</span> = «tiene sobrepeso» y <span class="m">C</span> = «tiene colesterol elevado». Datos: <span class="m">P</span>(<span class="m">S</span>) = 0,25, <span class="m">P</span>(<span class="m">C</span>) = 0,15 y <span class="m">P</span>(<span class="m">S</span> ∩ <span class="m">C</span>) = 0,08. Como la intersección no es nula, <span class="m">S</span> y <span class="m">C</span> no son incompatibles, y hay que usar la regla general de la suma.</p>
-<h4>a) Al menos una condición</h4>
-<p>«Al menos una» corresponde a la unión <span class="m">S</span> ∪ <span class="m">C</span>:</p>
-<p class="centro"><span class="m">P</span>(<span class="m">S</span> ∪ <span class="m">C</span>) = 0,25 + 0,15 − 0,08 = <span class="res">0,32</span></p>
-<p>Si no se restara 0,08, el grupo con ambas condiciones quedaría contado dos veces y se obtendría 0,40, un valor incorrecto.</p>
-<h4>b) Ninguna condición</h4>
-<p>«Ninguna» es el complemento de «al menos una»:</p>
-<p class="centro"><span class="m">P</span>(ninguna) = 1 − 0,32 = <span class="res">0,68</span></p>
-<h4>c) Sobrepeso sin colesterol elevado</h4>
-<p>Del 25&nbsp;% con sobrepeso, un 8&nbsp;% también tiene colesterol elevado. Se descuenta esa parte:</p>
-<p class="centro"><span class="m">P</span>(<span class="m">S</span> ∩ <span class="m">C</span><sup>c</sup>) = 0,25 − 0,08 = <span class="res">0,17</span></p>
-<h4>Verificación con un diagrama de Venn</h4>
-<p>Las cuatro zonas son: solo sobrepeso, 0,17; ambas, 0,08; solo colesterol, 0,15 − 0,08 = 0,07; ninguna, 0,68. Su suma es 0,17 + 0,08 + 0,07 + 0,68 = 1, como debe ser.</p>
+<p>Como cada persona pertenece a un único grupo, los sucesos «ser del grupo O», «ser del grupo A», etc. son <b>incompatibles</b>: para la unión basta con sumar. Además, las cuatro probabilidades suman 1 (0,45&nbsp;+ 0,40&nbsp;+ 0,11&nbsp;+ 0,04&nbsp;= 1), como corresponde a todo el espacio muestral. Para responder no hace falta saber nada sobre la sangre: el enunciado da todos los datos.</p>
+<h4>a) Grupo A o grupo AB</h4>
+<p class="centro"><i>P</i>(A o AB)&nbsp;= 0,40&nbsp;+ 0,04&nbsp;= <span class="res">0,44</span></p>
+<h4>b) No ser del grupo AB</h4>
+<p class="centro"><i>P</i>(no AB)&nbsp;= 1&nbsp;− 0,04&nbsp;= <span class="res">0,96</span></p>
+<p>Se obtiene lo mismo sumando los otros tres grupos: 0,45&nbsp;+ 0,40&nbsp;+ 0,11&nbsp;= 0,96.</p>
+<h4>c) Donante posible para una persona del grupo B</h4>
+<p>Según el enunciado, puede donarle quien sea del grupo B o del grupo O. Son grupos incompatibles entre sí, así que se suman:</p>
+<p class="centro"><i>P</i>(B o O)&nbsp;= 0,11&nbsp;+ 0,45&nbsp;= <span class="res">0,56</span></p>
+<h4>Interpretación</h4>
+<p>Algo más de la mitad de las personas de esa población puede donar glóbulos rojos a una persona del grupo B.</p>
 </div></details></div>
 
 <!-- E4 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 4.</span> Se siguió durante un invierno a 400 adultos para evaluar la vacunación antigripal:
+<div class="ej"><div class="enun"><span class="num">Ejercicio 4.</span> En una policlínica, el 25&nbsp;% de los adultos atendidos tiene sobrepeso, el 15&nbsp;% tiene colesterol elevado y el 8&nbsp;% tiene ambas condiciones. Se elige un adulto al azar.
+<br>a) ¿Cuál es la probabilidad de que tenga al menos una de las dos condiciones?
+<br>b) ¿Cuál es la probabilidad de que no tenga ninguna?
+<br>c) ¿Cuál es la probabilidad de que tenga sobrepeso pero no colesterol elevado?</div>
+<details><summary>Ver solución</summary><div class="sol">
+<h4>Planteo</h4>
+<p>Sean <i>S</i>&nbsp;= «tiene sobrepeso» y <i>C</i>&nbsp;= «tiene colesterol elevado». Datos: <i>P</i>(<i>S</i>)&nbsp;= 0,25, <i>P</i>(<i>C</i>)&nbsp;= 0,15 y <i>P</i>(<i>S</i>&nbsp;∩&nbsp;<i>C</i>)&nbsp;= 0,08. Como la intersección no es 0, una persona puede tener las dos condiciones: <i>S</i> y <i>C</i> no son incompatibles y se usa la regla general de la suma.</p>
+<h4>a) Al menos una condición</h4>
+<p>«Al menos una» corresponde a la unión <i>S</i>&nbsp;∪&nbsp;<i>C</i>:</p>
+<p class="centro"><i>P</i>(<i>S</i>&nbsp;∪&nbsp;<i>C</i>)&nbsp;= 0,25&nbsp;+ 0,15&nbsp;− 0,08&nbsp;= <span class="res">0,32</span></p>
+<p>Si no se restara 0,08, las personas con las dos condiciones quedarían contadas dos veces y se obtendría 0,40, un valor incorrecto.</p>
+<h4>b) Ninguna condición</h4>
+<p>«Ninguna» es el complemento de «al menos una»:</p>
+<p class="centro"><i>P</i>(ninguna)&nbsp;= 1&nbsp;− 0,32&nbsp;= <span class="res">0,68</span></p>
+<h4>c) Sobrepeso sin colesterol elevado</h4>
+<p>Del 25&nbsp;% con sobrepeso, un 8&nbsp;% también tiene colesterol elevado. Se descuenta esa parte:</p>
+<p class="centro"><i>P</i>(<i>S</i>&nbsp;∩&nbsp;<i>C</i><sup>c</sup>)&nbsp;= 0,25&nbsp;− 0,08&nbsp;= <span class="res">0,17</span></p>
+<h4>Verificación con un diagrama de Venn</h4>
+<div class="fig"><svg viewBox="0 0 520 250" width="480" role="img" aria-label="Diagrama de Venn de sobrepeso y colesterol elevado"><g font-family="Helvetica Neue, Arial, sans-serif" fill="#1c2328"><rect x="10" y="10" width="500" height="230" fill="#fff" stroke="#1f4e5f" stroke-width="1.5"/><circle cx="205" cy="130" r="95" fill="#dbe6ea" fill-opacity="0.85"/><circle cx="315" cy="130" r="95" fill="#ecdcc7" fill-opacity="0.75"/><circle cx="205" cy="130" r="95" fill="none" stroke="#1f4e5f" stroke-width="1.5"/><circle cx="315" cy="130" r="95" fill="none" stroke="#1f4e5f" stroke-width="1.5"/><text x="130" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4e5f">S: sobrepeso (0,25)</text><text x="395" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="#1f4e5f">C: colesterol (0,15)</text><text x="155" y="136" text-anchor="middle" font-size="18" font-weight="700">0,17</text><text x="260" y="136" text-anchor="middle" font-size="18" font-weight="700">0,08</text><text x="365" y="136" text-anchor="middle" font-size="18" font-weight="700">0,07</text><text x="465" y="225" text-anchor="middle" font-size="18" font-weight="700">0,68</text><text x="26" y="230" font-size="17" font-style="italic">Ω</text></g></svg></div>
+<p>Las cuatro zonas son: solo sobrepeso, 0,17; ambas, 0,08; solo colesterol, 0,15&nbsp;− 0,08&nbsp;= 0,07; ninguna, 0,68. Su suma es 0,17&nbsp;+ 0,08&nbsp;+ 0,07&nbsp;+ 0,68&nbsp;= 1, como debe ser.</p>
+</div></details></div>
+
+<!-- E5 -->
+<div class="ej"><div class="enun"><span class="num">Ejercicio 5.</span> Durante un invierno se siguió a 400 adultos para estudiar si la vacuna antigripal protege contra la gripe:
 <table>
-  <tr><th></th><th>Cursó gripe</th><th>No cursó gripe</th><th>Total</th></tr>
+  <tr><th></th><th>Tuvo gripe</th><th>No tuvo gripe</th><th>Total</th></tr>
   <tr><th>Vacunados</th><td>10</td><td>240</td><td>250</td></tr>
   <tr><th>No vacunados</th><td>30</td><td>120</td><td>150</td></tr>
   <tr><th>Total</th><td>40</td><td>360</td><td>400</td></tr>
 </table>
-Calcule: a) la probabilidad de cursar gripe; b) la probabilidad de cursar gripe en un vacunado; c) la probabilidad de cursar gripe en un no vacunado; d) la probabilidad de que una persona que cursó gripe estuviera vacunada. e) ¿Son independientes la vacunación y la gripe?</div>
+Calcule: a) la probabilidad de tener gripe; b) la probabilidad de tener gripe si la persona está vacunada; c) la probabilidad de tener gripe si no está vacunada; d) la probabilidad de que una persona que tuvo gripe estuviera vacunada. e) ¿Son independientes la vacunación y la gripe?</div>
 <details><summary>Ver solución</summary><div class="sol">
 <h4>Planteo</h4>
-<p>Sean <span class="m">G</span> = «cursó gripe» y <span class="m">V</span> = «está vacunado». En una tabla de contingencia, cada probabilidad se calcula dividiendo una casilla entre el total del grupo de referencia: el total general para las probabilidades simples, y el total de la fila o de la columna para las condicionadas.</p>
-<h4>a) Probabilidad de cursar gripe</h4>
-<p>Se considera a toda la muestra: <span class="m">P</span>(<span class="m">G</span>) = 40/400 = <span class="res">0,10</span></p>
-<h4>b) Gripe en vacunados</h4>
-<p>La condición «vacunado» restringe el análisis a la fila de los vacunados (250 personas), de las cuales 10 cursaron gripe:</p>
-<p class="centro"><span class="m">P</span>(<span class="m">G</span> | <span class="m">V</span>) = 10/250 = <span class="res">0,04</span></p>
-<p>Con la fórmula: <span class="m">P</span>(<span class="m">G</span> ∩ <span class="m">V</span>)/<span class="m">P</span>(<span class="m">V</span>) = (10/400)/(250/400) = 0,025/0,625 = 0,04.</p>
-<h4>c) Gripe en no vacunados</h4>
-<p class="centro"><span class="m">P</span>(<span class="m">G</span> | <span class="m">V</span><sup>c</sup>) = 30/150 = <span class="res">0,20</span></p>
-<h4>d) Vacunados entre quienes cursaron gripe</h4>
-<p>Ahora la condición es «cursó gripe», así que se trabaja con esa columna (40 personas), de las cuales 10 estaban vacunadas:</p>
-<p class="centro"><span class="m">P</span>(<span class="m">V</span> | <span class="m">G</span>) = 10/40 = <span class="res">0,25</span></p>
-<p>Obsérvese que <span class="m">P</span>(<span class="m">V</span> | <span class="m">G</span>) = 0,25 y <span class="m">P</span>(<span class="m">G</span> | <span class="m">V</span>) = 0,04 son muy distintas: el orden de la condición importa.</p>
+<p>Sean <i>G</i>&nbsp;= «tuvo gripe» y <i>V</i>&nbsp;= «está vacunado». En una tabla de contingencia, cada probabilidad se calcula dividiendo una casilla entre el total del grupo de referencia: el total general para las probabilidades simples, y el total de la fila o de la columna que indica la condición para las condicionadas.</p>
+<h4>a) Probabilidad de tener gripe</h4>
+<p>Se considera a todas las personas: <i>P</i>(<i>G</i>)&nbsp;= 40/400&nbsp;= <span class="res">0,10</span></p>
+<h4>b) Gripe en las personas vacunadas</h4>
+<p>La condición «vacunado» restringe el cálculo a la fila de los vacunados (250 personas), de las cuales 10 tuvieron gripe:</p>
+<p class="centro"><i>P</i>(<i>G</i>&nbsp;|&nbsp;<i>V</i>)&nbsp;= 10/250&nbsp;= <span class="res">0,04</span></p>
+<p>Con la fórmula: <i>P</i>(<i>G</i>&nbsp;∩&nbsp;<i>V</i>)/<i>P</i>(<i>V</i>)&nbsp;= (10/400)/(250/400)&nbsp;= 0,025/0,625&nbsp;= 0,04.</p>
+<h4>c) Gripe en las personas no vacunadas</h4>
+<p class="centro"><i>P</i>(<i>G</i>&nbsp;|&nbsp;<i>V</i><sup>c</sup>)&nbsp;= 30/150&nbsp;= <span class="res">0,20</span></p>
+<h4>d) Vacunados entre quienes tuvieron gripe</h4>
+<p>Ahora la condición es «tuvo gripe», así que se trabaja con esa columna (40 personas), de las cuales 10 estaban vacunadas:</p>
+<p class="centro"><i>P</i>(<i>V</i>&nbsp;|&nbsp;<i>G</i>)&nbsp;= 10/40&nbsp;= <span class="res">0,25</span></p>
+<p>Observe que <i>P</i>(<i>V</i>&nbsp;|&nbsp;<i>G</i>)&nbsp;= 0,25 y <i>P</i>(<i>G</i>&nbsp;|&nbsp;<i>V</i>)&nbsp;= 0,04 son muy distintas: el orden de la condición importa.</p>
 <h4>e) Independencia</h4>
-<p>Si fueran independientes, la probabilidad de gripe sería la misma en vacunados que en la población general. Pero <span class="m">P</span>(<span class="m">G</span> | <span class="m">V</span>) = 0,04 ≠ <span class="m">P</span>(<span class="m">G</span>) = 0,10. Por lo tanto, <span class="res">no son independientes</span>.</p>
+<p>Si fueran independientes, la probabilidad de gripe en los vacunados sería la misma que en el total de personas. Pero <i>P</i>(<i>G</i>&nbsp;|&nbsp;<i>V</i>)&nbsp;= 0,04&nbsp;≠ <i>P</i>(<i>G</i>)&nbsp;= 0,10. Por lo tanto, <span class="res">no son independientes</span>.</p>
 <h4>Interpretación</h4>
-<p>En esta muestra, la probabilidad de cursar gripe fue cinco veces menor en los vacunados (4&nbsp;%) que en los no vacunados (20&nbsp;%).</p>
-</div></details></div>
-
-<!-- E5 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 5.</span> En una población adulta, el 20&nbsp;% tiene antecedentes familiares de hipertensión (<span class="m">A</span>), el 50&nbsp;% es sedentario (<span class="m">B</span>) y el 10&nbsp;% cumple ambas condiciones. ¿Son independientes <span class="m">A</span> y <span class="m">B</span>? Calcule <span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) e interprete.</div>
-<details><summary>Ver solución</summary><div class="sol">
-<h4>Planteo</h4>
-<p>Datos: <span class="m">P</span>(<span class="m">A</span>) = 0,20, <span class="m">P</span>(<span class="m">B</span>) = 0,50 y <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) = 0,10. Hay dos formas equivalentes de estudiar la independencia: comparar <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) con el producto <span class="m">P</span>(<span class="m">A</span>) · <span class="m">P</span>(<span class="m">B</span>), o comparar <span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) con <span class="m">P</span>(<span class="m">A</span>).</p>
-<h4>Primera forma: producto</h4>
-<p class="centro"><span class="m">P</span>(<span class="m">A</span>) · <span class="m">P</span>(<span class="m">B</span>) = 0,20 · 0,50 = 0,10 = <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>)</p>
-<p>Los valores coinciden: los sucesos <span class="res">son independientes</span>.</p>
-<h4>Segunda forma: probabilidad condicionada</h4>
-<p class="centro"><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="frac"><span>0,10</span><span>0,50</span></span> = <span class="res">0,20</span> = <span class="m">P</span>(<span class="m">A</span>)</p>
-<h4>Interpretación</h4>
-<p>La proporción de personas con antecedentes familiares de hipertensión es la misma (20&nbsp;%) entre los sedentarios que en la población total. Saber que alguien es sedentario no aporta información sobre sus antecedentes familiares, lo cual es razonable: uno es un hábito y el otro, una característica heredada.</p>
+<p>En este grupo, la probabilidad de tener gripe fue cinco veces menor en los vacunados (4&nbsp;%) que en los no vacunados (20&nbsp;%).</p>
 </div></details></div>
 
 <!-- E6 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 6.</span> En la heladera de un vacunatorio hay 12 frascos de una vacuna, de los cuales 2 están vencidos. Se retiran 2 frascos al azar, uno después del otro y sin reponer.
+<div class="ej"><div class="enun"><span class="num">Ejercicio 6.</span> En una población adulta, el 20&nbsp;% tiene antecedentes familiares de hipertensión, es decir, algún familiar directo con presión alta (suceso <i>A</i>); el 50&nbsp;% es sedentario, es decir, no realiza actividad física regular (suceso <i>B</i>), y el 10&nbsp;% cumple ambas condiciones. ¿Son independientes <i>A</i> y <i>B</i>? Calcule <i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>) e interprete.</div>
+<details><summary>Ver solución</summary><div class="sol">
+<h4>Planteo</h4>
+<p>Datos: <i>P</i>(<i>A</i>)&nbsp;= 0,20, <i>P</i>(<i>B</i>)&nbsp;= 0,50 y <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)&nbsp;= 0,10. Hay dos formas equivalentes de estudiar la independencia: comparar <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>) con el producto <i>P</i>(<i>A</i>)&nbsp;· <i>P</i>(<i>B</i>), o comparar <i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>) con <i>P</i>(<i>A</i>).</p>
+<h4>Primera forma: el producto</h4>
+<p class="centro"><i>P</i>(<i>A</i>)&nbsp;· <i>P</i>(<i>B</i>)&nbsp;= 0,20&nbsp;· 0,50&nbsp;= 0,10&nbsp;= <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)</p>
+<p>Los valores coinciden: los sucesos <span class="res">son independientes</span>.</p>
+<h4>Segunda forma: la probabilidad condicionada</h4>
+<p class="centro"><i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>)&nbsp;= <span class="frac"><span>0,10</span><span>0,50</span></span>&nbsp;= <span class="res">0,20</span>&nbsp;= <i>P</i>(<i>A</i>)</p>
+<h4>Interpretación</h4>
+<p>La proporción de personas con antecedentes familiares de hipertensión es la misma (20&nbsp;%) entre los sedentarios que en toda la población. Saber que alguien es sedentario no aporta información sobre sus antecedentes familiares, lo cual es razonable: uno es un hábito y el otro, una característica de la familia.</p>
+</div></details></div>
+
+<!-- E7 -->
+<div class="ej"><div class="enun"><span class="num">Ejercicio 7.</span> En la heladera de un vacunatorio hay 12 frascos de una vacuna, de los cuales 2 están vencidos. Se retiran 2 frascos al azar, uno después del otro y sin devolver el primero.
 <br>a) ¿Cuál es la probabilidad de que ambos estén vencidos?
 <br>b) ¿Cuál es la probabilidad de que ninguno esté vencido?
 <br>c) ¿Cuál es la probabilidad de que exactamente uno esté vencido?</div>
 <details><summary>Ver solución</summary><div class="sol">
 <h4>Planteo</h4>
-<p>Sean <span class="m">V</span><sub>1</sub> = «el primer frasco está vencido» y <span class="m">V</span><sub>2</sub> = «el segundo frasco está vencido». Como no se repone el primer frasco, la composición de la heladera cambia después de la primera extracción: las extracciones <b>no son independientes</b> y se usa la regla del producto con probabilidad condicionada.</p>
+<p>Como el primer frasco no se devuelve, después de la primera extracción la heladera tiene un frasco menos y su composición cambia: las extracciones <b>no son independientes</b> y se usa la regla del producto con probabilidad condicionada. El árbol muestra los cuatro caminos posibles:</p>
+<div class="fig"><svg class="ancha" viewBox="0 0 660 290" width="640" role="img" aria-label="Diagrama de árbol de las dos extracciones sin reposición"><g font-family="Helvetica Neue, Arial, sans-serif" fill="#1c2328"><circle cx="30" cy="145" r="6" fill="#1f4e5f"/><line x1="36" y1="145" x2="160" y2="75" stroke="#1f4e5f" stroke-width="2"/><text x="90" y="104" text-anchor="end" font-size="14" fill="#1f4e5f" font-weight="700">2/12</text><rect x="160" y="58" width="104" height="34" rx="4" fill="#fff" stroke="#1f4e5f" stroke-width="1.4"/><text x="212.0" y="80.0" text-anchor="middle" font-size="14">1.º vencido</text><line x1="36" y1="145" x2="160" y2="215" stroke="#1f4e5f" stroke-width="2"/><text x="90" y="194" text-anchor="end" font-size="14" fill="#1f4e5f" font-weight="700">10/12</text><rect x="160" y="198" width="104" height="34" rx="4" fill="#fff" stroke="#1f4e5f" stroke-width="1.4"/><text x="212.0" y="220.0" text-anchor="middle" font-size="14">1.º bueno</text><line x1="264" y1="75" x2="360" y2="35" stroke="#59646d" stroke-width="1.6"/><text x="296" y="49.0" font-size="13">1/11</text><text x="368" y="40" font-size="14" font-weight="700">2.º vencido</text><text x="482" y="40" font-size="14" fill="#9a3b2e">2/12 · 1/11 = 2/132</text><line x1="264" y1="75" x2="360" y2="115" stroke="#59646d" stroke-width="1.6"/><text x="296" y="111.0" font-size="13">10/11</text><text x="368" y="120" font-size="14" font-weight="700">2.º bueno</text><text x="482" y="120" font-size="14" fill="#9a3b2e">2/12 · 10/11 = 20/132</text><line x1="264" y1="215" x2="360" y2="175" stroke="#59646d" stroke-width="1.6"/><text x="296" y="189.0" font-size="13">2/11</text><text x="368" y="180" font-size="14" font-weight="700">2.º vencido</text><text x="482" y="180" font-size="14" fill="#9a3b2e">10/12 · 2/11 = 20/132</text><line x1="264" y1="215" x2="360" y2="255" stroke="#59646d" stroke-width="1.6"/><text x="296" y="251.0" font-size="13">9/11</text><text x="368" y="260" font-size="14" font-weight="700">2.º bueno</text><text x="482" y="260" font-size="14" fill="#9a3b2e">10/12 · 9/11 = 90/132</text></g></svg>
+<div class="pie">Las probabilidades de la segunda extracción se calculan con 11 frascos y dependen de lo que salió en la primera.</div></div>
 <h4>a) Ambos vencidos</h4>
-<p>Primera extracción: hay 2 vencidos entre 12, así que <span class="m">P</span>(<span class="m">V</span><sub>1</sub>) = 2/12.</p>
-<p>Segunda extracción, sabiendo que el primero estaba vencido: queda 1 vencido entre 11, así que <span class="m">P</span>(<span class="m">V</span><sub>2</sub> | <span class="m">V</span><sub>1</sub>) = 1/11.</p>
-<p class="centro"><span class="m">P</span>(<span class="m">V</span><sub>1</sub> ∩ <span class="m">V</span><sub>2</sub>) = <span class="frac"><span>2</span><span>12</span></span> · <span class="frac"><span>1</span><span>11</span></span> = <span class="frac"><span>2</span><span>132</span></span> ≈ <span class="res">0,015</span></p>
+<p>Primera extracción: hay 2 vencidos entre 12, así que <i>P</i>(1.º vencido)&nbsp;= 2/12. Segunda extracción, sabiendo que el primero estaba vencido: queda 1 vencido entre 11, así que <i>P</i>(2.º vencido&nbsp;|&nbsp;1.º vencido)&nbsp;= 1/11.</p>
+<p class="centro"><i>P</i>(ambos vencidos)&nbsp;= <span class="frac"><span>2</span><span>12</span></span>&nbsp;· <span class="frac"><span>1</span><span>11</span></span>&nbsp;= <span class="frac"><span>2</span><span>132</span></span>&nbsp;≈ <span class="res">0,015</span></p>
 <h4>b) Ninguno vencido</h4>
-<p>Primera extracción: 10 en buen estado de 12. Segunda, sabiendo que el primero estaba en buen estado: 9 de 11.</p>
-<p class="centro"><span class="m">P</span>(ninguno vencido) = <span class="frac"><span>10</span><span>12</span></span> · <span class="frac"><span>9</span><span>11</span></span> = <span class="frac"><span>90</span><span>132</span></span> ≈ <span class="res">0,682</span></p>
+<p>Primera extracción: 10 en buen estado entre 12. Segunda, sabiendo que el primero estaba en buen estado: 9 entre 11.</p>
+<p class="centro"><i>P</i>(ninguno vencido)&nbsp;= <span class="frac"><span>10</span><span>12</span></span>&nbsp;· <span class="frac"><span>9</span><span>11</span></span>&nbsp;= <span class="frac"><span>90</span><span>132</span></span>&nbsp;≈ <span class="res">0,682</span></p>
 <h4>c) Exactamente uno vencido</h4>
-<p>Las tres situaciones posibles (ambos, ninguno o exactamente uno) son incompatibles y cubren todo el espacio muestral, así que sus probabilidades suman 1:</p>
-<p class="centro"><span class="m">P</span>(exactamente uno) = 1 − <span class="frac"><span>2</span><span>132</span></span> − <span class="frac"><span>90</span><span>132</span></span> = <span class="frac"><span>40</span><span>132</span></span> ≈ <span class="res">0,303</span></p>
-<p><i>Verificación:</i> vencido y luego en buen estado, (2/12)·(10/11) = 20/132; en buen estado y luego vencido, (10/12)·(2/11) = 20/132. La suma es 40/132.</p>
-</div></details></div>
-
-<!-- E7 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 7.</span> En un servicio de emergencia, los adultos que consultan por fiebre tienen como causa una infección viral en el 60&nbsp;% de los casos, una infección bacteriana en el 30&nbsp;% y otra causa en el 10&nbsp;%. La probabilidad de encontrar leucocitosis (<span class="m">L</span>) en el hemograma es 0,10 si la causa es viral, 0,80 si es bacteriana y 0,30 si es otra.
-<br>a) ¿Cuál es la probabilidad de que un paciente con fiebre presente leucocitosis?
-<br>b) Si un paciente presenta leucocitosis, ¿cuál es la probabilidad de que la causa sea bacteriana?
-<br>c) Y si no presenta leucocitosis, ¿cuál es la probabilidad de que la causa sea bacteriana?</div>
-<details><summary>Ver solución</summary><div class="sol">
-<h4>Planteo</h4>
-<p>Sucesos: <span class="m">Vi</span> = causa viral, <span class="m">Ba</span> = causa bacteriana, <span class="m">Ot</span> = otra causa. Son incompatibles entre sí y sus probabilidades suman 1 (0,60 + 0,30 + 0,10).</p>
-<p>Datos condicionados: <span class="m">P</span>(<span class="m">L</span> | <span class="m">Vi</span>) = 0,10; <span class="m">P</span>(<span class="m">L</span> | <span class="m">Ba</span>) = 0,80; <span class="m">P</span>(<span class="m">L</span> | <span class="m">Ot</span>) = 0,30.</p>
-<p>Conviene dibujar un árbol con tres ramas principales (las causas) y, de cada una, dos ramas secundarias (con y sin leucocitosis).</p>
-<h4>a) Probabilidad total de leucocitosis</h4>
-<p>Se calcula cada camino que termina en leucocitosis con la regla del producto:</p>
-<p>viral y <span class="m">L</span>: 0,60 · 0,10 = 0,06 &nbsp;|&nbsp; bacteriana y <span class="m">L</span>: 0,30 · 0,80 = 0,24 &nbsp;|&nbsp; otra y <span class="m">L</span>: 0,10 · 0,30 = 0,03</p>
-<p class="centro"><span class="m">P</span>(<span class="m">L</span>) = 0,06 + 0,24 + 0,03 = <span class="res">0,33</span></p>
-<h4>b) Causa bacteriana si hay leucocitosis</h4>
-<p>Por el teorema de Bayes: el camino de interés dividido entre el total de caminos que llevan a leucocitosis.</p>
-<p class="centro"><span class="m">P</span>(<span class="m">Ba</span> | <span class="m">L</span>) = <span class="frac"><span>0,24</span><span>0,33</span></span> ≈ <span class="res">0,727</span></p>
-<h4>c) Causa bacteriana si no hay leucocitosis</h4>
-<p>Probabilidad de no tener leucocitosis: <span class="m">P</span>(<span class="m">L</span><sup>c</sup>) = 1 − 0,33 = 0,67.</p>
-<p>Camino bacteriana y sin leucocitosis: 0,30 · (1 − 0,80) = 0,30 · 0,20 = 0,06.</p>
-<p class="centro"><span class="m">P</span>(<span class="m">Ba</span> | <span class="m">L</span><sup>c</sup>) = <span class="frac"><span>0,06</span><span>0,67</span></span> ≈ <span class="res">0,090</span></p>
-<h4>Interpretación</h4>
-<p>Antes del hemograma, la probabilidad de causa bacteriana era 30&nbsp;%. Si aparece leucocitosis, asciende a 73&nbsp;%; si no aparece, desciende a 9&nbsp;%. El teorema de Bayes formaliza cómo un resultado de laboratorio actualiza la probabilidad de cada diagnóstico.</p>
+<p>Las tres situaciones posibles (ambos, ninguno o exactamente uno) no pueden ocurrir a la vez y cubren todos los casos, así que sus probabilidades suman 1:</p>
+<p class="centro"><i>P</i>(exactamente uno)&nbsp;= 1&nbsp;− <span class="frac"><span>2</span><span>132</span></span>&nbsp;− <span class="frac"><span>90</span><span>132</span></span>&nbsp;= <span class="frac"><span>40</span><span>132</span></span>&nbsp;≈ <span class="res">0,303</span></p>
+<p><i>Verificación con el árbol:</i> vencido y luego bueno, 20/132; bueno y luego vencido, 20/132. La suma es 40/132.</p>
 </div></details></div>
 
 <!-- E8 -->
-<div class="ej"><div class="enun"><span class="num">Ejercicio 8.</span> Una enfermedad tiene una prevalencia del 2&nbsp;% en la población. Una prueba diagnóstica resulta positiva en el 95&nbsp;% de los enfermos y negativa en el 90&nbsp;% de los sanos.
+<div class="ej"><div class="enun"><span class="num">Ejercicio 8.</span> En un servicio de emergencia, la fiebre de los adultos que consultan se debe a un virus en el 60&nbsp;% de los casos, a una bacteria en el 30&nbsp;% y a otra causa en el 10&nbsp;%. A todos se les hace un análisis de sangre. El resultado «glóbulos blancos elevados» (suceso <i>L</i>; en lenguaje médico, leucocitosis) aparece en el 10&nbsp;% de los casos causados por un virus, en el 80&nbsp;% de los causados por una bacteria y en el 30&nbsp;% de los de otra causa.
+<br>a) ¿Cuál es la probabilidad de que una persona con fiebre tenga los glóbulos blancos elevados?
+<br>b) Si una persona tiene los glóbulos blancos elevados, ¿cuál es la probabilidad de que la causa sea una bacteria?
+<br>c) Y si no los tiene elevados, ¿cuál es la probabilidad de que la causa sea una bacteria?</div>
+<details><summary>Ver solución</summary><div class="sol">
+<h4>Planteo</h4>
+<p>Sucesos: <i>Vi</i>&nbsp;= causa viral, <i>Ba</i>&nbsp;= causa bacteriana y <i>Ot</i>&nbsp;= otra causa. No pueden ocurrir a la vez y sus probabilidades suman 1 (0,60&nbsp;+ 0,30&nbsp;+ 0,10). Los datos del análisis son probabilidades condicionadas: <i>P</i>(<i>L</i>&nbsp;|&nbsp;<i>Vi</i>)&nbsp;= 0,10; <i>P</i>(<i>L</i>&nbsp;|&nbsp;<i>Ba</i>)&nbsp;= 0,80; <i>P</i>(<i>L</i>&nbsp;|&nbsp;<i>Ot</i>)&nbsp;= 0,30.</p>
+<div class="fig"><svg class="ancha" viewBox="0 0 660 380" width="640" role="img" aria-label="Diagrama de árbol de las causas de fiebre y el análisis de sangre"><g font-family="Helvetica Neue, Arial, sans-serif" fill="#1c2328"><circle cx="30" cy="190" r="6" fill="#1f4e5f"/><line x1="36" y1="190" x2="160" y2="65" stroke="#1f4e5f" stroke-width="2"/><text x="90" y="122" text-anchor="end" font-size="14" fill="#1f4e5f" font-weight="700">0,60</text><rect x="160" y="48" width="108" height="34" rx="4" fill="#fff" stroke="#1f4e5f" stroke-width="1.4"/><text x="214.0" y="70.0" text-anchor="middle" font-size="14">Virus</text><line x1="268" y1="65" x2="368" y2="33" stroke="#59646d" stroke-width="1.6"/><text x="304" y="43.0" font-size="13">0,10</text><text x="376" y="38" font-size="14" font-weight="700">L</text><text x="420" y="38" font-size="14" fill="#9a3b2e" font-weight="700">0,60 · 0,10 = 0,06</text><line x1="268" y1="65" x2="368" y2="97" stroke="#59646d" stroke-width="1.6"/><text x="304" y="97.0" font-size="13">0,90</text><text x="376" y="102" font-size="14" font-weight="700">Lᶜ</text><text x="420" y="102" font-size="14" fill="#59646d" font-weight="400">0,60 · 0,90 = 0,54</text><line x1="36" y1="190" x2="160" y2="190" stroke="#1f4e5f" stroke-width="2"/><text x="98" y="182" text-anchor="middle" font-size="14" fill="#1f4e5f" font-weight="700">0,30</text><rect x="160" y="173" width="108" height="34" rx="4" fill="#fff" stroke="#1f4e5f" stroke-width="1.4"/><text x="214.0" y="195.0" text-anchor="middle" font-size="14">Bacteria</text><line x1="268" y1="190" x2="368" y2="158" stroke="#59646d" stroke-width="1.6"/><text x="304" y="168.0" font-size="13">0,80</text><text x="376" y="163" font-size="14" font-weight="700">L</text><text x="420" y="163" font-size="14" fill="#9a3b2e" font-weight="700">0,30 · 0,80 = 0,24</text><line x1="268" y1="190" x2="368" y2="222" stroke="#59646d" stroke-width="1.6"/><text x="304" y="222.0" font-size="13">0,20</text><text x="376" y="227" font-size="14" font-weight="700">Lᶜ</text><text x="420" y="227" font-size="14" fill="#59646d" font-weight="400">0,30 · 0,20 = 0,06</text><line x1="36" y1="190" x2="160" y2="315" stroke="#1f4e5f" stroke-width="2"/><text x="86" y="266" text-anchor="end" font-size="14" fill="#1f4e5f" font-weight="700">0,10</text><rect x="160" y="298" width="108" height="34" rx="4" fill="#fff" stroke="#1f4e5f" stroke-width="1.4"/><text x="214.0" y="320.0" text-anchor="middle" font-size="14">Otra causa</text><line x1="268" y1="315" x2="368" y2="283" stroke="#59646d" stroke-width="1.6"/><text x="304" y="293.0" font-size="13">0,30</text><text x="376" y="288" font-size="14" font-weight="700">L</text><text x="420" y="288" font-size="14" fill="#9a3b2e" font-weight="700">0,10 · 0,30 = 0,03</text><line x1="268" y1="315" x2="368" y2="347" stroke="#59646d" stroke-width="1.6"/><text x="304" y="347.0" font-size="13">0,70</text><text x="376" y="352" font-size="14" font-weight="700">Lᶜ</text><text x="420" y="352" font-size="14" fill="#59646d" font-weight="400">0,10 · 0,70 = 0,07</text></g></svg>
+<div class="pie">Tres ramas principales (las causas) y, de cada una, dos ramas (glóbulos blancos elevados, <i>L</i>, o no, <i>L</i><sup>c</sup>). En color, los caminos que terminan en <i>L</i>.</div></div>
+<h4>a) Probabilidad total de glóbulos blancos elevados</h4>
+<p>Se calcula cada camino que termina en <i>L</i> con la regla del producto y se suman:</p>
+<p>virus y <i>L</i>: 0,60&nbsp;· 0,10&nbsp;= 0,06 &nbsp;|&nbsp; bacteria y <i>L</i>: 0,30&nbsp;· 0,80&nbsp;= 0,24 &nbsp;|&nbsp; otra causa y <i>L</i>: 0,10&nbsp;· 0,30&nbsp;= 0,03</p>
+<p class="centro"><i>P</i>(<i>L</i>)&nbsp;= 0,06&nbsp;+ 0,24&nbsp;+ 0,03&nbsp;= <span class="res">0,33</span></p>
+<h4>b) Causa bacteriana si hay glóbulos blancos elevados</h4>
+<p>Por el teorema de Bayes: el camino que interesa dividido entre el total de caminos que llevan a <i>L</i>.</p>
+<p class="centro"><i>P</i>(<i>Ba</i>&nbsp;|&nbsp;<i>L</i>)&nbsp;= <span class="frac"><span>0,24</span><span>0,33</span></span>&nbsp;≈ <span class="res">0,727</span></p>
+<h4>c) Causa bacteriana si no hay glóbulos blancos elevados</h4>
+<p>Probabilidad de no tenerlos elevados: <i>P</i>(<i>L</i><sup>c</sup>)&nbsp;= 1&nbsp;− 0,33&nbsp;= 0,67. Camino «bacteria y sin <i>L</i>»: 0,30&nbsp;· (1&nbsp;−&nbsp;0,80)&nbsp;= 0,30&nbsp;· 0,20&nbsp;= 0,06.</p>
+<p class="centro"><i>P</i>(<i>Ba</i>&nbsp;|&nbsp;<i>L</i><sup>c</sup>)&nbsp;= <span class="frac"><span>0,06</span><span>0,67</span></span>&nbsp;≈ <span class="res">0,090</span></p>
+<h4>Interpretación</h4>
+<p>Antes del análisis, la probabilidad de que la causa fuera una bacteria era del 30&nbsp;%. Si los glóbulos blancos están elevados, sube al 73&nbsp;%; si no lo están, baja al 9&nbsp;%. El teorema de Bayes describe cómo un resultado de laboratorio actualiza la probabilidad de cada causa.</p>
+</div></details></div>
+
+<!-- E9 -->
+<div class="ej"><div class="enun"><span class="num">Ejercicio 9.</span> El 2&nbsp;% de una población tiene cierta enfermedad. Un análisis para detectarla da positivo en el 95&nbsp;% de las personas enfermas y da negativo en el 90&nbsp;% de las personas sanas.
 <br>a) ¿Qué proporción de la población obtiene un resultado positivo?
 <br>b) Si una persona tuvo un resultado positivo, ¿cuál es la probabilidad de que esté enferma?
 <br>c) Si tuvo un resultado negativo, ¿cuál es la probabilidad de que esté sana?
-<br>d) Resuelva b) razonando con una población de 1000 personas.</div>
+<br>d) Resuelva b) razonando con un grupo de 1000 personas.</div>
 <details><summary>Ver solución</summary><div class="sol">
 <h4>Planteo</h4>
-<p>Sean <span class="m">E</span> = «está enferma», «+» = resultado positivo y «−» = resultado negativo. Datos:</p>
-<p><span class="m">P</span>(<span class="m">E</span>) = 0,02, por lo que <span class="m">P</span>(<span class="m">E</span><sup>c</sup>) = 0,98.<br>
-<span class="m">P</span>(+ | <span class="m">E</span>) = 0,95, por lo que <span class="m">P</span>(− | <span class="m">E</span>) = 0,05.<br>
-<span class="m">P</span>(− | <span class="m">E</span><sup>c</sup>) = 0,90, por lo que <span class="m">P</span>(+ | <span class="m">E</span><sup>c</sup>) = 0,10.</p>
+<p>Sean <i>E</i>&nbsp;= «está enferma», «+»&nbsp;= resultado positivo y «−»&nbsp;= resultado negativo. Datos:</p>
+<p><i>P</i>(<i>E</i>)&nbsp;= 0,02, por lo que <i>P</i>(<i>E</i><sup>c</sup>)&nbsp;= 0,98.<br>
+<i>P</i>(+&nbsp;|&nbsp;<i>E</i>)&nbsp;= 0,95, por lo que <i>P</i>(−&nbsp;|&nbsp;<i>E</i>)&nbsp;= 0,05.<br>
+<i>P</i>(−&nbsp;|&nbsp;<i>E</i><sup>c</sup>)&nbsp;= 0,90, por lo que <i>P</i>(+&nbsp;|&nbsp;<i>E</i><sup>c</sup>)&nbsp;= 0,10.</p>
 <h4>a) Probabilidad total de un resultado positivo</h4>
 <p>Hay dos caminos que llevan a un positivo: estar enferma y dar positivo, o estar sana y dar positivo.</p>
-<p class="centro"><span class="m">P</span>(+) = 0,02 · 0,95 + 0,98 · 0,10 = 0,019 + 0,098 = <span class="res">0,117</span></p>
-<h4>b) Probabilidad de enfermedad si el resultado es positivo</h4>
-<p class="centro"><span class="m">P</span>(<span class="m">E</span> | +) = <span class="frac"><span><span class="m">P</span>(<span class="m">E</span>) · <span class="m">P</span>(+ | <span class="m">E</span>)</span><span><span class="m">P</span>(+)</span></span> = <span class="frac"><span>0,019</span><span>0,117</span></span> ≈ <span class="res">0,162</span></p>
+<p class="centro"><i>P</i>(+)&nbsp;= 0,02&nbsp;· 0,95&nbsp;+ 0,98&nbsp;· 0,10&nbsp;= 0,019&nbsp;+ 0,098&nbsp;= <span class="res">0,117</span></p>
+<h4>b) Probabilidad de estar enferma si el resultado es positivo</h4>
+<p class="centro"><i>P</i>(<i>E</i>&nbsp;|&nbsp;+)&nbsp;= <span class="frac"><span><i>P</i>(<i>E</i>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i>)</span><span><i>P</i>(+)</span></span>&nbsp;= <span class="frac"><span>0,019</span><span>0,117</span></span>&nbsp;≈ <span class="res">0,162</span></p>
 <h4>c) Probabilidad de estar sana si el resultado es negativo</h4>
-<p>Primero, la probabilidad total de un negativo: <span class="m">P</span>(−) = 1 − 0,117 = 0,883.</p>
-<p>Camino sana y negativa: 0,98 · 0,90 = 0,882.</p>
-<p class="centro"><span class="m">P</span>(<span class="m">E</span><sup>c</sup> | −) = <span class="frac"><span>0,882</span><span>0,883</span></span> ≈ <span class="res">0,999</span></p>
+<p>Primero, la probabilidad total de un negativo: <i>P</i>(−)&nbsp;= 1&nbsp;− 0,117&nbsp;= 0,883. Camino «sana y negativa»: 0,98&nbsp;· 0,90&nbsp;= 0,882.</p>
+<p class="centro"><i>P</i>(<i>E</i><sup>c</sup>&nbsp;|&nbsp;−)&nbsp;= <span class="frac"><span>0,882</span><span>0,883</span></span>&nbsp;≈ <span class="res">0,999</span></p>
 <h4>d) Razonamiento con 1000 personas</h4>
-<p>Enfermas: 2&nbsp;% de 1000 = 20. De ellas dan positivo el 95&nbsp;%: 19.<br>
+<p>Enfermas: 2&nbsp;% de 1000&nbsp;= 20. De ellas dan positivo el 95&nbsp;%: 19.<br>
 Sanas: 980. De ellas dan positivo, por error, el 10&nbsp;%: 98.<br>
-Total de positivos: 19 + 98 = 117. De esos 117, están enfermas 19:</p>
-<p class="centro"><span class="frac"><span>19</span><span>117</span></span> ≈ 0,162, el mismo resultado que en b).</p>
+Total de positivos: 19&nbsp;+ 98&nbsp;= 117. De esos 117, están enfermas 19:</p>
+<p class="centro"><span class="frac"><span>19</span><span>117</span></span>&nbsp;≈ 0,162, el mismo resultado que en b).</p>
 <h4>Interpretación</h4>
-<p>La probabilidad pretest era 2&nbsp;%. Tras un resultado positivo, la probabilidad postest asciende a 16&nbsp;%: el resultado aumenta la sospecha, pero cinco de cada seis positivos son falsos positivos, por lo que es necesario confirmar con otro estudio. En cambio, un resultado negativo deja una probabilidad de estar sana del 99,9&nbsp;%: en enfermedades poco frecuentes, un resultado negativo permite descartar la enfermedad con mucha seguridad.</p>
+<p>La probabilidad pretest era del 2&nbsp;%. Tras un resultado positivo, la probabilidad postest sube al 16&nbsp;%: el resultado aumenta la sospecha, pero unos cinco de cada seis positivos son falsos positivos, por lo que hay que confirmar con otro estudio. En cambio, un resultado negativo deja una probabilidad de estar sana del 99,9&nbsp;%: cuando la enfermedad es poco frecuente, un resultado negativo permite descartarla con mucha seguridad.</p>
 </div></details></div>
 
 <!-- ============ 10 ============ -->
-<h2 id="s10">10. Resumen de fórmulas</h2>
-<table class="resumen">
+<h2 id="s10">10. Resumen y vocabulario</h2>
+<h3>Fórmulas</h3>
+<table class="izq">
   <tr><th>Concepto</th><th>Expresión</th></tr>
-  <tr><td>Regla de Laplace</td><td><span class="m">P</span>(<span class="m">A</span>) = casos favorables / casos posibles</td></tr>
-  <tr><td>Complemento</td><td><span class="m">P</span>(<span class="m">A</span><sup>c</sup>) = 1 − <span class="m">P</span>(<span class="m">A</span>)</td></tr>
-  <tr><td>Suma, sucesos incompatibles</td><td><span class="m">P</span>(<span class="m">A</span> ∪ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span>)</td></tr>
-  <tr><td>Suma, caso general</td><td><span class="m">P</span>(<span class="m">A</span> ∪ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>) + <span class="m">P</span>(<span class="m">B</span>) − <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>)</td></tr>
-  <tr><td>Probabilidad condicionada</td><td><span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) / <span class="m">P</span>(<span class="m">B</span>)</td></tr>
-  <tr><td>Regla del producto</td><td><span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">B</span>) · <span class="m">P</span>(<span class="m">A</span> | <span class="m">B</span>)</td></tr>
-  <tr><td>Independencia</td><td><span class="m">P</span>(<span class="m">A</span> ∩ <span class="m">B</span>) = <span class="m">P</span>(<span class="m">A</span>) · <span class="m">P</span>(<span class="m">B</span>)</td></tr>
-  <tr><td>Probabilidad total</td><td><span class="m">P</span>(+) = <span class="m">P</span>(<span class="m">E</span>) · <span class="m">P</span>(+ | <span class="m">E</span>) + <span class="m">P</span>(<span class="m">E</span><sup>c</sup>) · <span class="m">P</span>(+ | <span class="m">E</span><sup>c</sup>)</td></tr>
-  <tr><td>Teorema de Bayes</td><td><span class="m">P</span>(<span class="m">E</span> | +) = <span class="m">P</span>(<span class="m">E</span>) · <span class="m">P</span>(+ | <span class="m">E</span>) / <span class="m">P</span>(+)</td></tr>
+  <tr><td>Regla de Laplace</td><td><i>P</i>(<i>A</i>)&nbsp;= casos favorables / casos posibles</td></tr>
+  <tr><td>Complemento</td><td><i>P</i>(<i>A</i><sup>c</sup>)&nbsp;= 1&nbsp;− <i>P</i>(<i>A</i>)</td></tr>
+  <tr><td>Suma, sucesos incompatibles</td><td><i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>)&nbsp;+ <i>P</i>(<i>B</i>)</td></tr>
+  <tr><td>Suma, caso general</td><td><i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>)&nbsp;+ <i>P</i>(<i>B</i>)&nbsp;− <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)</td></tr>
+  <tr><td>Probabilidad condicionada</td><td><i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>) / <i>P</i>(<i>B</i>)</td></tr>
+  <tr><td>Regla del producto</td><td><i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>B</i>)&nbsp;· <i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>)</td></tr>
+  <tr><td>Independencia</td><td><i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)&nbsp;= <i>P</i>(<i>A</i>)&nbsp;· <i>P</i>(<i>B</i>)</td></tr>
+  <tr><td>Probabilidad total</td><td><i>P</i>(+)&nbsp;= <i>P</i>(<i>E</i>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i>)&nbsp;+ <i>P</i>(<i>E</i><sup>c</sup>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i><sup>c</sup>)</td></tr>
+  <tr><td>Teorema de Bayes</td><td><i>P</i>(<i>E</i>&nbsp;|&nbsp;+)&nbsp;= <i>P</i>(<i>E</i>)&nbsp;· <i>P</i>(+&nbsp;|&nbsp;<i>E</i>) / <i>P</i>(+)</td></tr>
 </table>
+
+<h3>Cómo leer el enunciado</h3>
+<table class="izq">
+  <tr><th>Si el enunciado dice…</th><th>Se pide…</th><th>Y se calcula…</th></tr>
+  <tr><td>«no…»</td><td>el complemento</td><td>1&nbsp;− <i>P</i>(<i>A</i>)</td></tr>
+  <tr><td>«… o …», «al menos uno»</td><td>la unión</td><td><i>P</i>(<i>A</i>)&nbsp;+ <i>P</i>(<i>B</i>)&nbsp;− <i>P</i>(<i>A</i>&nbsp;∩&nbsp;<i>B</i>)</td></tr>
+  <tr><td>«… y …», «ambos»</td><td>la intersección</td><td>una casilla sobre el total, o <i>P</i>(<i>B</i>)&nbsp;· <i>P</i>(<i>A</i>&nbsp;|&nbsp;<i>B</i>)</td></tr>
+  <tr><td>«ninguno»</td><td>el complemento de la unión</td><td>1&nbsp;− <i>P</i>(<i>A</i>&nbsp;∪&nbsp;<i>B</i>)</td></tr>
+  <tr><td>«entre los que…», «si…», «sabiendo que…», «dado que…»</td><td>una probabilidad condicionada</td><td>se divide entre el total del grupo que cumple la condición</td></tr>
+</table>
+
+<h3>Vocabulario</h3>
+<table class="izq vocab">
+  <tr><th>Término</th><th>Significado</th></tr>
+  <tr><td><b>Experimento aleatorio</b></td><td>Situación cuyo resultado no puede predecirse con certeza.</td></tr>
+  <tr><td><b>Espacio muestral (Ω)</b></td><td>Conjunto de todos los resultados posibles.</td></tr>
+  <tr><td><b>Suceso</b></td><td>Grupo de resultados posibles; ocurre si el resultado obtenido pertenece a él.</td></tr>
+  <tr><td><b>Sucesos incompatibles</b></td><td>No pueden ocurrir a la vez.</td></tr>
+  <tr><td><b>Sucesos independientes</b></td><td>Saber que ocurrió uno no cambia la probabilidad del otro.</td></tr>
+  <tr><td><b>Prevalencia</b></td><td>Proporción de personas de una población que tiene una enfermedad.</td></tr>
+  <tr><td><b>Falso positivo</b></td><td>Resultado positivo en una persona sana.</td></tr>
+  <tr><td><b>Falso negativo</b></td><td>Resultado negativo en una persona enferma.</td></tr>
+  <tr><td><b>Probabilidad pretest</b></td><td>Probabilidad de tener la enfermedad antes de conocer el resultado del análisis.</td></tr>
+  <tr><td><b>Probabilidad postest</b></td><td>Probabilidad de tener la enfermedad después de conocer el resultado, calculada con el teorema de Bayes.</td></tr>
+</table>
+
 <div class="obs"><span class="rotulo">Sugerencias para resolver ejercicios</span>
-Definir con precisión cada suceso antes de calcular (por ejemplo, <span class="m">E</span> = «está enfermo»). Si se estudian dos características en las mismas personas, ordenar los datos en una tabla de contingencia; si el problema se desarrolla en etapas, dibujar un árbol. En los problemas de Bayes, razonar con una población hipotética de 1000 o 10 000 personas permite verificar el resultado.</div>
+Definir con precisión cada suceso antes de calcular (por ejemplo, <i>E</i>&nbsp;= «está enfermo»). Si se estudian dos características en las mismas personas, ordenar los datos en una tabla de contingencia; si el problema se desarrolla en etapas, dibujar un árbol. En los problemas de Bayes, razonar con un grupo imaginario de 1000 o 10&nbsp;000 personas permite verificar el resultado.</div>
 
 <p class="nota">Los datos utilizados en los ejemplos y ejercicios son ficticios y tienen fines didácticos.</p>
 </div>
@@ -528,21 +718,28 @@ Definir con precisión cada suceso antes de calcular (por ejemplo, <span class="
   function f(x,d){return x.toLocaleString('es-UY',{minimumFractionDigits:d,maximumFractionDigits:d});}
   function act(){
     var p=+rP.value/100, s=+rS.value/100, e=+rE.value/100;
-    document.getElementById('vP').textContent=f(+rP.value,1)+' %';
-    document.getElementById('vS').textContent=f(+rS.value,1)+' %';
-    document.getElementById('vE').textContent=f(+rE.value,1)+' %';
+    document.getElementById('vP').textContent=f(+rP.value,1)+' %';
+    document.getElementById('vS').textContent=f(+rS.value,1)+' %';
+    document.getElementById('vE').textContent=f(+rE.value,1)+' %';
     var vp=p*s, fp=(1-p)*(1-e), pos=vp+fp, vn=(1-p)*e, fn=p*(1-s), neg=vn+fn;
     var vpp=pos>0?vp/pos:0, vpn=neg>0?vn/neg:0;
-    document.getElementById('oPos').textContent=f(pos*100,1)+' %';
-    document.getElementById('oVPP').textContent=f(vpp*100,1)+' %';
-    document.getElementById('oVPN').textContent=f(vpn*100,1)+' %';
+    document.getElementById('oPos').textContent=f(pos*100,1)+' %';
+    document.getElementById('oVPP').textContent=f(vpp*100,1)+' %';
+    document.getElementById('oVPN').textContent=f(vpn*100,1)+' %';
     document.getElementById('bE').style.width=(vpp*100)+'%';
     document.getElementById('bS').style.width=((1-vpp)*100)+'%';
     var N=10000, nE=Math.round(N*p), nVP=Math.round(nE*s), nFP=Math.round((N-nE)*(1-e));
-    document.getElementById('oTxt').textContent='En 10 000 personas: '+nE+' enfermas, de las cuales '+nVP+' tienen resultado positivo; además, '+nFP+' personas sanas obtienen un falso positivo. Entre los '+(nVP+nFP)+' positivos, '+nVP+' corresponden a personas enfermas.';
+    document.getElementById('oTxt').textContent='En 10 000 personas: '+nE+' enfermas, de las cuales '+nVP+' tienen resultado positivo; además, '+nFP+' personas sanas obtienen un falso positivo. Entre los '+(nVP+nFP)+' positivos, '+nVP+' corresponden a personas enfermas.';
   }
   [rP,rS,rE].forEach(function(r){r.addEventListener('input',act);});
   act();
+  var b=document.getElementById('todas');
+  b.addEventListener('click',function(){
+    var ds=document.querySelectorAll('.ej details');
+    var abrir=Array.prototype.some.call(ds,function(d){return !d.open;});
+    Array.prototype.forEach.call(ds,function(d){d.open=abrir;});
+    b.textContent=abrir?'Ocultar todas las soluciones':'Mostrar todas las soluciones';
+  });
 })();
 </script>
 </body>
